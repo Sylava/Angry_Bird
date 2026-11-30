@@ -189,12 +189,17 @@ TEST(Projectile, PR04_DoesNotCrossGround)
     world.RegisterPlane(ground);
 
     constexpr float kFixedDt = 1.0f / 60.0f;
+    unsigned contact_count = 0;
 
     for (int i = 0; i < 180; ++i)
     {
         world.Step(kFixedDt);
+
+        contact_count += world.GetContactCount();
+
         EXPECT_GE(body.getPosition().y, 0.0f);
     }
 
+    EXPECT_GE(contact_count, 1u);
     EXPECT_NEAR(body.getPosition().y, 0.5f, 0.1f);
 }
