@@ -1,9 +1,7 @@
-#pragma once
+// Manages fixed physics steps independently of the rendering frame rate.
 
 #ifndef SIEGE_LAB_FIXED_TIMESTEP_H_
 #define SIEGE_LAB_FIXED_TIMESTEP_H_
-
-// Manages fixed physics steps independently of the rendering frame rate.
 
 namespace siege_lab
 {
@@ -11,10 +9,9 @@ namespace siege_lab
     {
     private:
         static constexpr double kFixedDt = 1.0 / 60.0;
+        static constexpr double kTimeTolerance = 1e-9;
 
         double m_accumulator = 0.0;
-
-        static constexpr double kTimeTolerance = 1e-9;
 
     public:
         template<typename Func>
