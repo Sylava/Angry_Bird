@@ -60,22 +60,22 @@ TEST(Projectile, ConfiguresGravity)
     EXPECT_NEAR(acceleration.z, 0.0f, 0.0001f);
 }
 
-TEST(Projectile, StandardProjectileHasCorrectProfile)
+TEST(Entities, GO03_ProjectileProfilesAreDistinct)
 {
-    siege_lab::StandardProjectile projectile;
+    siege_lab::StandardProjectile standard;
+    siege_lab::HeavyProjectile heavy;
 
-    EXPECT_NEAR(projectile.GetSphere().radius, 0.28f, 0.0001f);
-    EXPECT_NEAR(projectile.GetBody().getInverseMass(),
+    EXPECT_NEAR(standard.GetBody().getMass(),
         1.0f, 0.0001f);
-}
 
-TEST(Projectile, HeavyProjectileHasCorrectProfile)
-{
-    siege_lab::HeavyProjectile projectile;
+    EXPECT_NEAR(standard.GetSphere().radius,
+        0.28f, 0.0001f);
 
-    EXPECT_NEAR(projectile.GetSphere().radius, 0.36f, 0.0001f);
-    EXPECT_NEAR(projectile.GetBody().getInverseMass(),
-        0.5f, 0.0001f);
+    EXPECT_NEAR(heavy.GetBody().getMass(),
+        2.0f, 0.0001f);
+
+    EXPECT_NEAR(heavy.GetSphere().radius,
+        0.36f, 0.0001f);
 }
 
 TEST(Entities, ConcreteCollidersAreLinkedToOwnBodies)
