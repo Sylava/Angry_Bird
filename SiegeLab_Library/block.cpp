@@ -4,8 +4,14 @@
 
 namespace siege_lab
 {
-    void Block::ConfigurePhysics(float, Vector3)
+    void Block::ConfigurePhysics(float _mass, Vector3 _size)
     {
+        GetBody().setMass(_mass);
+
+        m_box.halfSize = cyclone::Vector3(
+            _size.x * 0.5f,
+            _size.y * 0.5f,
+            _size.z * 0.5f);
     }
     Block::Block()
     {
