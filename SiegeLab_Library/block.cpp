@@ -117,27 +117,21 @@ namespace siege_lab
 
         TrajectoryObstacle obstacle{};
 
-        obstacle.position =
-        {
+        obstacle.position = {
             static_cast<float>(position.x),
             static_cast<float>(position.y),
-            static_cast<float>(position.z)
-        };
+            static_cast<float>(position.z) };
 
-        obstacle.half_size =
-        {
+        obstacle.half_size = {
             static_cast<float>(m_box.halfSize.x),
             static_cast<float>(m_box.halfSize.y),
-            static_cast<float>(m_box.halfSize.z)
-        };
+            static_cast<float>(m_box.halfSize.z) };
 
-        obstacle.orientation =
-        {
+        obstacle.orientation = {
             static_cast<float>(orientation.i),
             static_cast<float>(orientation.j),
             static_cast<float>(orientation.k),
-            static_cast<float>(orientation.r)
-        };
+            static_cast<float>(orientation.r) };
 
         return obstacle;
     }
