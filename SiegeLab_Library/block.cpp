@@ -4,6 +4,9 @@
 
 namespace siege_lab
 {
+    void Block::ConfigurePhysics(float, Vector3)
+    {
+    }
     Block::Block()
     {
         m_box.body = &GetBody();
@@ -13,4 +16,5 @@ namespace siege_lab
     {
         return m_box;
     }
+
 }

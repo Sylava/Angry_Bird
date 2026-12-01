@@ -11,6 +11,9 @@ namespace siege_lab
 {
     class Block : public GameEntity
     {
+    protected:
+        void ConfigurePhysics(float _mass, Vector3 _size);
+
     private:
         cyclone::CollisionBox m_box{};
 
