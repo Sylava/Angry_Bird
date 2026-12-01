@@ -598,7 +598,7 @@ namespace siege_lab
 
         world.Step(1.0f / 60.0f);
 
-        EXPECT_EQ(world.GetContactCount(), 248u);
+        EXPECT_EQ(world.GetContactCount(), 256u);
         EXPECT_FALSE(world.IsDetectionComplete());
     }
 
@@ -775,6 +775,32 @@ namespace siege_lab
         world.Step(1.0f / 60.0f);
 
         EXPECT_EQ(world.GetContactCount(), 0u);
+    }
+
+    TEST(PhysicsWorld, LastBoxContactDetectionIsIncomplete)
+    {
+        cyclone::RigidBody body;
+        cyclone::CollisionBox box;
+        InitializeGroundBox(body, box);
+
+        cyclone::CollisionPlane ground{};
+        ground.direction = cyclone::Vector3(0.0f, 1.0f, 0.0f);
+
+        PhysicsWorld world;
+        world.RegisterBox({ 0, 1 }, body, box);
+
+        for (int i = 0; i < 63; ++i)
+        {
+            world.RegisterPlane(ground);
+        }
+
+        ground.offset = 2.0f;
+        world.RegisterPlane(ground);
+
+        world.Step(1.0f / 60.0f);
+
+        EXPECT_EQ(world.GetContactCount(), 256u);
+        EXPECT_FALSE(world.IsDetectionComplete());
     }
 
 }  // namespace siege_lab

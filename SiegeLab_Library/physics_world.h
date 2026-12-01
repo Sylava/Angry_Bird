@@ -19,6 +19,7 @@ namespace siege_lab
     private:
         static constexpr unsigned kMaxContacts = 256;
         static constexpr unsigned kSolverIterations = 100;
+        static constexpr unsigned kMaxBoxPlaneContacts = 8;
 
         std::vector<PhysicsRegistration> m_registrations;
         std::vector<cyclone::CollisionPlane> m_planes;
@@ -28,6 +29,10 @@ namespace siege_lab
 
         bool m_detection_complete = true;
 
+
+        void DetectLimitedBoxPlaneContacts(
+            const cyclone::CollisionBox& _box,
+            const cyclone::CollisionPlane& _plane);
         void DetectContacts();
         void DetectBoxContacts(const PhysicsRegistration& _registration);
         void DetectSphereContacts(const PhysicsRegistration& _registration);

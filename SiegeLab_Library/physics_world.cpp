@@ -1,6 +1,8 @@
-#include "physics_world.h"
-
 #include <vector>
+#include <algorithm>
+#include <array>
+
+#include "physics_world.h"
 
 namespace siege_lab
 {
@@ -76,7 +78,7 @@ namespace siege_lab
 
         for (const cyclone::CollisionPlane& plane : m_planes)
         {
-            if (m_collision_data.contactsLeft <= 8)
+            if (m_collision_data.contactsLeft <= 0)
             {
                 m_detection_complete = false;
                 return;
@@ -302,5 +304,34 @@ namespace siege_lab
         m_planes.clear();
 
         ResetContactData();
+    }
+
+    void PhysicsWorld::DetectLimitedBoxPlaneContacts(
+        const cyclone::CollisionBox& _box,
+        const cyclone::CollisionPlane& _plane)
+    {
+        std::array<cyclone::Contact, kMaxBoxPlaneContacts> contacts{};
+        cyclone::CollisionData data{};
+        data.contactArray = contacts.data();
+        data.reset(kMaxBoxPlaneContacts);
+        data.friction = m_collision_data.friction;
+        data.restitution = m_collision_data.restitution;
+        data.tolerance = m_collision_data.tolerance;
+
+        const unsigned count =
+            cyclone::CollisionDetector::boxAndHalfSpace(
+                _box, _plane, &data);
+
+        const unsigned available =
+            static_cast<unsigned>(m_collision_data.contactsLeft);
+        const unsigned copied = std::min(count, available);
+
+        std::copy_n(contacts.data(), copied, m_collision_data.contacts);
+        m_collision_data.addContacts(copied);
+
+        if (copied < count)
+        {
+            m_detection_complete = false;
+        }
     }
 }  // namespace siege_lab
