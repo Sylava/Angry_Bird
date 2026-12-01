@@ -26,14 +26,14 @@ namespace siege_lab
         }
 
         template<std::size_t Capacity>
-        void Update(
+        EntityId Update(
             const InputSnapshot& _input,
             const ShotSettings& _settings,
             SceneObjects<Capacity>& _scene)
         {
             if (!_input.fire_pressed || m_ammo <= 0)
             {
-                return;
+                return {};
             }
 
             EntityId id = ProjectileFactory::Create(_scene, _settings);
@@ -42,6 +42,8 @@ namespace siege_lab
             {
                 --m_ammo;
             }
+
+            return {};
         }
     };
 }
