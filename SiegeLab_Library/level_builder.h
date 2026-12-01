@@ -43,6 +43,11 @@ namespace siege_lab
         template<std::size_t Capacity>
         LevelEntities BuildPillarCube(SceneObjects<Capacity>& _scene)
         {
+            if (Capacity - _scene.GetCount() < 2)
+            {
+                return {};
+            }
+
             LevelEntities entities;
 
             entities.pillar_id =
