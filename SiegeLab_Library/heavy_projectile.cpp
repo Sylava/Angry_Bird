@@ -1,5 +1,7 @@
 #include "heavy_projectile.h"
 
+// Initializes the heavy projectile and defines its color.
+
 namespace siege_lab
 {
     HeavyProjectile::HeavyProjectile()

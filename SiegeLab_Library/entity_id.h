@@ -3,6 +3,8 @@
 
 #include <cstdint>
 
+// Defines entity identifiers using a slot index and a generation.
+
 namespace siege_lab
 {
     struct EntityId

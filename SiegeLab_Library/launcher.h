@@ -5,6 +5,9 @@
 
 #include "input_snapshot.h"
 #include "shot_settings.h"
+
+// Declares the launcher responsible for aiming and shot settings.
+
 namespace siege_lab
 {
     class Launcher

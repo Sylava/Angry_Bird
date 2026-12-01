@@ -3,6 +3,8 @@
 
 #include "raylib.h"
 
+// Defines projectile types and the parameters required for a shot.
+
 namespace siege_lab
 {
     enum class ProjectileKind

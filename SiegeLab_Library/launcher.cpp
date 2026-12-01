@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+// Implements launcher aiming, speed adjustment and shot direction.
+
 namespace siege_lab
 {
     Launcher::Launcher(Vector3 _origin, float _yaw,

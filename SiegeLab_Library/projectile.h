@@ -7,6 +7,8 @@
 #include "game_entity.h"
 #include "shot_settings.h"
 
+// Defines the base projectile class with a spherical collider.
+
 namespace siege_lab
 {
     class Projectile : public GameEntity

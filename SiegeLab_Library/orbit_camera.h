@@ -6,6 +6,7 @@
 #include "i_camera_controller.h"
 #include "input_snapshot.h"
 
+// Declares a camera that orbits around a target.
 
 namespace siege_lab
 {

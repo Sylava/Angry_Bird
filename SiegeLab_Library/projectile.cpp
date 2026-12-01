@@ -1,5 +1,7 @@
 #include "projectile.h"
 
+// Implements projectile physics initialization, firing and rendering.
+
 namespace siege_lab
 {
     Projectile::Projectile()

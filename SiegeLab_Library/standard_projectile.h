@@ -3,6 +3,8 @@
 
 #include "projectile.h"
 
+// Defines the standard projectile and its physical properties.
+
 namespace siege_lab
 {
     class StandardProjectile : public Projectile

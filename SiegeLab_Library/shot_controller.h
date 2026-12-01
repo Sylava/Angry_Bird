@@ -5,6 +5,8 @@
 #include "projectile_factory.h"
 #include "shot_settings.h"
 
+// Manages projectile firing and ammunition consumption.
+
 namespace siege_lab
 {
     class ShotController

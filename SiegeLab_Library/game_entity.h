@@ -4,6 +4,8 @@
 
 #include "cyclone/body.h"
 
+// Defines the base class for game entities with a rigid body.
+
 namespace siege_lab
 {
     struct CollisionContact
