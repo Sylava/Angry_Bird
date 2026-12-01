@@ -7,6 +7,7 @@
 #include "game_entity.h"
 
 #include "pillar_block.h"
+#include "physics_world.h"
 
 TEST(LevelBuilder, CreatesPillarAndCube)
 {
@@ -98,4 +99,16 @@ TEST(LevelBuilder, PreservesExistingEntities)
     EXPECT_EQ(scene.Get(existing_id), existing);
     EXPECT_EQ(entities.pillar_id.slot, -1);
     EXPECT_EQ(entities.cube_id.slot, -1);
+}
+
+TEST(LevelBuilder, RegistersBothBlocks)
+{
+    siege_lab::SceneObjects<4> scene;
+    siege_lab::PhysicsWorld world;
+    siege_lab::LevelBuilder builder;
+
+    builder.BuildPillarCube(scene, world);
+
+    EXPECT_EQ(scene.GetCount(), 2u);
+    EXPECT_EQ(world.GetRegistrationCount(), 2u);
 }

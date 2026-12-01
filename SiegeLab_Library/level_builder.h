@@ -11,6 +11,7 @@
 #include "entity_id.h"
 #include "pillar_block.h"
 #include "scene_objects.h"
+#include "physics_world.h"
 
 namespace siege_lab
 {
@@ -57,6 +58,13 @@ namespace siege_lab
                 CreateBlock<CubeBlock>(_scene, { 0.0f, 3.5f, 0.0f });
 
             return entities;
+        }
+
+        template<std::size_t Capacity>
+        LevelEntities BuildPillarCube(SceneObjects<Capacity>& _scene,
+            PhysicsWorld&)
+        {
+            return BuildPillarCube(_scene);
         }
     };
 }
