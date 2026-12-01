@@ -1,14 +1,18 @@
+// Implements the main game loop and gameplay integration.
+
+
 #include "Game.h"
 
+#include "cyclone/collide_fine.h"
 #include "raylib.h"
 
+#include "entity_id.h"
+#include "game_entity.h"
 #include "input_snapshot.h"
 #include "shot_settings.h"
-#include "trajectory_settings.h"
-#include "trajectory_result.h"
 #include "trajectory_obstacle.h"
-#include "game_entity.h"
-#include "entity_id.h"
+#include "trajectory_result.h"
+#include "trajectory_settings.h"
 
 namespace siege_lab
 {

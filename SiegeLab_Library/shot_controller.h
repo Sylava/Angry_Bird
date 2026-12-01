@@ -1,11 +1,15 @@
+// Manages projectile firing and ammunition consumption.
+
 #ifndef SIEGE_LAB_SHOT_CONTROLLER_H_
 #define SIEGE_LAB_SHOT_CONTROLLER_H_
 
+#include <cstddef>
+
+#include "entity_id.h"
 #include "input_snapshot.h"
 #include "projectile_factory.h"
+#include "scene_objects.h"
 #include "shot_settings.h"
-
-// Manages projectile firing and ammunition consumption.
 
 namespace siege_lab
 {

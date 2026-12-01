@@ -3,18 +3,18 @@
 
 #include <cstddef>
 
+#include "camera_manager.h"
 #include "entity_id.h"
 #include "fixed_timestep.h"
-#include "physics_world.h"
-#include "camera_manager.h"
 #include "input_controller.h"
 #include "launcher.h"
 #include "orbit_camera.h"
+#include "physics_world.h"
 #include "scene_objects.h"
 #include "shot_controller.h"
-#include "trajectory_settings_builder.h"
 #include "trajectory_predictor.h"
 #include "trajectory_renderer.h"
+#include "trajectory_settings_builder.h"
 
 
 namespace siege_lab

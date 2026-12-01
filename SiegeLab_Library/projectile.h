@@ -1,15 +1,15 @@
+// Defines the base projectile class with a spherical collider.
+
 #ifndef SIEGE_LAB_PROJECTILE_H_
 #define SIEGE_LAB_PROJECTILE_H_
 
+#include "cyclone/collide_fine.h"
 #include "raylib.h"
 
-#include "cyclone/collide_fine.h"
-#include "game_entity.h"
-#include "shot_settings.h"
 #include "entity_id.h"
+#include "game_entity.h"
 #include "physics_world.h"
-
-// Defines the base projectile class with a spherical collider.
+#include "shot_settings.h"
 
 namespace siege_lab
 {
