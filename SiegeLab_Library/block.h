@@ -16,7 +16,9 @@ namespace siege_lab
 
     private:
         cyclone::CollisionBox m_box{};
+
         void ConfigureInertia(float _mass, Vector3 _size);
+        void InitializeBody();;
 
     public:
         Block();

@@ -57,3 +57,26 @@ TEST(Block, ConfiguresInertiaTensor)
     EXPECT_NEAR(tensor.data[4], 2.0f, 0.0001f);
     EXPECT_NEAR(tensor.data[8], 0.4f, 0.0001f);
 }
+
+TEST(Block, ConfiguresGravity)
+{
+    TestBlock block(3.0f, { 1.0f, 3.0f, 1.0f });
+
+    cyclone::Vector3 acceleration =
+        block.GetBody().getAcceleration();
+
+    EXPECT_NEAR(acceleration.x, 0.0f, 0.0001f);
+    EXPECT_NEAR(acceleration.y, -9.81f, 0.0001f);
+    EXPECT_NEAR(acceleration.z, 0.0f, 0.0001f);
+}
+
+TEST(Block, ConfiguresDamping)
+{
+    TestBlock block(3.0f, { 1.0f, 3.0f, 1.0f });
+
+    EXPECT_NEAR(block.GetBody().getLinearDamping(),
+        0.98f, 0.0001f);
+
+    EXPECT_NEAR(block.GetBody().getAngularDamping(),
+        0.85f, 0.0001f);
+}

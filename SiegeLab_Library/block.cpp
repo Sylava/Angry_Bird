@@ -14,6 +14,7 @@ namespace siege_lab
             _size.z * 0.5f);
 
         ConfigureInertia(_mass, _size);
+        InitializeBody();
     }
 
     void Block::ConfigureInertia(float _mass, Vector3 _size)
@@ -32,6 +33,10 @@ namespace siege_lab
             factor * (x_squared + y_squared));
 
         GetBody().setInertiaTensor(tensor);
+    }
+
+    void Block::InitializeBody()
+    {
     }
 
     Block::Block()
