@@ -14,6 +14,7 @@
     <ClCompile Include="trajectory_settings_builder.cpp" />
     <ClCompile Include="trajectory_renderer.cpp" />
     <ClCompile Include="physics_world.cpp" />
+    <ClCompile Include="block.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="camera_manager.h" />
@@ -44,5 +45,6 @@
     <ClInclude Include="physics_world.h" />
     <ClInclude Include="physics_registration.h" />
     <ClInclude Include="fixed_timestep.h" />
+    <ClInclude Include="block.h" />
   </ItemGroup>
 </Project>

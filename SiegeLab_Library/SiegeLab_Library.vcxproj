@@ -152,6 +152,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="block.h" />
     <ClInclude Include="camera_manager.h" />
     <ClInclude Include="entity_id.h" />
     <ClInclude Include="fixed_timestep.h" />
@@ -182,6 +183,7 @@
     <ClInclude Include="trajectory_settings_builder.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="block.cpp" />
     <ClCompile Include="camera_manager.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="heavy_projectile.cpp" />
