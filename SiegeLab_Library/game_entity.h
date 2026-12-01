@@ -1,13 +1,18 @@
+// Defines the base class for game entities with a rigid body.
+
 #ifndef SIEGE_LAB_GAME_ENTITY_H_
 #define SIEGE_LAB_GAME_ENTITY_H_
+
 #include "raylib.h"
 
 #include "cyclone/body.h"
 
-// Defines the base class for game entities with a rigid body.
+#include "entity_id.h"
 
 namespace siege_lab
 {
+    class PhysicsWorld;
+
     struct CollisionContact
     {
         Vector3 point;
@@ -29,6 +34,11 @@ namespace siege_lab
         }
 
         virtual void Draw() = 0;
+
+        virtual void RegisterPhysics(
+            PhysicsWorld&, EntityId)
+        {
+        }
     };
 }
 

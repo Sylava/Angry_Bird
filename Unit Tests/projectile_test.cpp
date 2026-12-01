@@ -238,3 +238,15 @@ TEST(Projectile, MovesAfterPhysicsRegistration)
     EXPECT_NEAR(body.getVelocity().y, -9.81f, 0.05f);
     EXPECT_NEAR(body.getPosition().y, 15.01f, 0.1f);
 }
+
+TEST(Projectile, RegistersThroughGameEntity)
+{
+    siege_lab::StandardProjectile projectile;
+    siege_lab::PhysicsWorld world;
+
+    siege_lab::GameEntity* entity = &projectile;
+
+    entity->RegisterPhysics(world, { 0, 1 });
+
+    EXPECT_EQ(world.GetRegistrationCount(), 1u);
+}

@@ -31,7 +31,7 @@ namespace siege_lab
 
         void Fire(const ShotSettings& _settings);
 
-        void RegisterPhysics(PhysicsWorld& _world, EntityId _id);
+        void RegisterPhysics(PhysicsWorld& _world, EntityId _id) override;
     };
 }
 
