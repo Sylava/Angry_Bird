@@ -1,6 +1,8 @@
 // Implements the base block class.
 
 #include "block.h"
+#include "raymath.h"
+#include "rlgl.h"
 
 namespace siege_lab
 {
@@ -69,6 +71,33 @@ namespace siege_lab
     void Block::RegisterPhysics(PhysicsWorld& _world, EntityId _id)
     {
         _world.RegisterBox(_id, GetBody(), m_box);
+    }
+
+    void Block::Draw()
+    {
+        cyclone::Vector3 position = GetBody().getPosition();
+        cyclone::Quaternion orientation = GetBody().getOrientation();
+
+        Quaternion rotation = {
+            orientation.i, orientation.j,
+            orientation.k, orientation.r
+        };
+
+        Vector3 axis{};
+        float angle = 0.0f;
+
+        QuaternionToAxisAngle(rotation, &axis, &angle);
+
+        rlPushMatrix();
+        rlTranslatef(position.x, position.y, position.z);
+        rlRotatef(angle * RAD2DEG, axis.x, axis.y, axis.z);
+
+        DrawCube({ 0.0f, 0.0f, 0.0f },
+            m_box.halfSize.x * 2.0f,
+            m_box.halfSize.y * 2.0f,
+            m_box.halfSize.z * 2.0f, GetColor());
+
+        rlPopMatrix();
     }
 
 }

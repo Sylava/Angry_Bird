@@ -16,6 +16,7 @@ namespace siege_lab
     {
     protected:
         void ConfigurePhysics(float _mass, Vector3 _size);
+        virtual Color GetColor() const = 0;
 
     private:
         cyclone::CollisionBox m_box{};
@@ -29,6 +30,8 @@ namespace siege_lab
         cyclone::CollisionBox& GetBox();
 
         void RegisterPhysics(PhysicsWorld& _world, EntityId _id) override;
+
+        void Draw() override;
     };
 }
 

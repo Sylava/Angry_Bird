@@ -8,6 +8,11 @@ namespace
 {
     class TestBlock : public siege_lab::Block
     {
+    protected:
+        Color GetColor() const override
+        {
+            return BROWN;
+        }
     public:
         TestBlock() = default;
 
