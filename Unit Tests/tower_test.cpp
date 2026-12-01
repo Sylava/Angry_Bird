@@ -6,18 +6,60 @@
 
 #include "cyclone/body.h"
 #include "cyclone/collide_fine.h"
+#include "cube_block.h"
+#include "entity_id.h"
 #include "game_entity.h"
 #include "level_builder.h"
 #include "physics_world.h"
-#include "scene_objects.h"
-#include "cube_block.h"
 #include "pillar_block.h"
-#include "entity_id.h"
+#include "scene_objects.h"
 #include "standard_projectile.h"
 
-
-namespace
+class Tower : public testing::Test
 {
+protected:
+    siege_lab::SceneObjects<4> m_scene;
+    siege_lab::PhysicsWorld m_world;
+
+    siege_lab::PillarBlock* m_pillar = nullptr;
+    siege_lab::CubeBlock* m_cube = nullptr;
+
+    static constexpr float kFixedDt = 1.0f / 60.0f;
+
+    void SetUp() override
+    {
+        RegisterGround();
+
+        siege_lab::LevelBuilder builder;
+
+        siege_lab::LevelEntities entities =
+            builder.BuildPillarCube(m_scene, m_world);
+
+        m_pillar = static_cast<siege_lab::PillarBlock*>(
+            m_scene.Get(entities.pillar_id));
+
+        m_cube = static_cast<siege_lab::CubeBlock*>(
+            m_scene.Get(entities.cube_id));
+
+        ASSERT_NE(m_pillar, nullptr);
+        ASSERT_NE(m_cube, nullptr);
+    }
+
+    void TearDown() override
+    {
+        m_world.Reset();
+    }
+
+    void RegisterGround()
+    {
+        cyclone::CollisionPlane ground;
+        ground.direction =
+            cyclone::Vector3(0.0f, 1.0f, 0.0f);
+        ground.offset = 0.0f;
+
+        m_world.RegisterPlane(ground);
+    }
+
     float GetHorizontalDisplacement(
         const cyclone::Vector3& _position)
     {
@@ -39,40 +81,33 @@ namespace
             (180.0f / std::numbers::pi_v<float>);
     }
 
-    void RegisterGround(siege_lab::PhysicsWorld& _world)
+    void CheckTowerPose()
     {
-        cyclone::CollisionPlane ground;
-        ground.direction =
-            cyclone::Vector3(0.0f, 1.0f, 0.0f);
-        ground.offset = 0.0f;
+        cyclone::Vector3 pillar_position =
+            m_pillar->GetBody().getPosition();
 
-        _world.RegisterPlane(ground);
-    }
-
-    void CheckTowerPose(cyclone::RigidBody& _pillar,
-        cyclone::RigidBody& _cube)
-    {
-        cyclone::Vector3 pillar_position = _pillar.getPosition();
-        cyclone::Vector3 cube_position = _cube.getPosition();
+        cyclone::Vector3 cube_position =
+            m_cube->GetBody().getPosition();
 
         EXPECT_GT(cube_position.y, pillar_position.y);
 
-        EXPECT_LE(GetHorizontalDisplacement(pillar_position), 0.15f);
-        EXPECT_LE(GetHorizontalDisplacement(cube_position), 0.15f);
+        EXPECT_LE(
+            GetHorizontalDisplacement(pillar_position), 0.15f);
+        EXPECT_LE(
+            GetHorizontalDisplacement(cube_position), 0.15f);
 
         EXPECT_NEAR(pillar_position.y, 1.5f, 0.10f);
         EXPECT_NEAR(cube_position.y, 3.5f, 0.10f);
 
-        EXPECT_LE(GetTilt(_pillar), 5.0f);
+        EXPECT_LE(GetTilt(m_pillar->GetBody()), 5.0f);
     }
-    template<std::size_t Capacity>
-    void CreateTestProjectile(siege_lab::SceneObjects<Capacity>& _scene,
-        siege_lab::PhysicsWorld& _world)
+
+    void CreateTestProjectile()
     {
         siege_lab::EntityId id =
-            _scene.template CreateEntity<siege_lab::StandardProjectile>();
+            m_scene.CreateEntity<siege_lab::StandardProjectile>();
 
-        auto* projectile = _scene.Get(id);
+        auto* projectile = m_scene.Get(id);
         ASSERT_NE(projectile, nullptr);
 
         cyclone::RigidBody& body = projectile->GetBody();
@@ -81,108 +116,64 @@ namespace
         body.setVelocity(16.0f, 1.5f, 0.0f);
         body.calculateDerivedData();
 
-        projectile->RegisterPhysics(_world, id);
+        projectile->RegisterPhysics(m_world, id);
     }
-}
+};
 
-TEST(Tower, RemainsStandingAtRest)
+TEST_F(Tower, RemainsStandingAtRest)
 {
-    siege_lab::SceneObjects<4> scene;
-    siege_lab::PhysicsWorld world;
-    siege_lab::LevelBuilder builder;
-
-    RegisterGround(world);
-
-    siege_lab::LevelEntities entities =
-        builder.BuildPillarCube(scene, world);
-
-    auto* pillar = scene.Get(entities.pillar_id);
-    auto* cube = scene.Get(entities.cube_id);
-
-    ASSERT_NE(pillar, nullptr);
-    ASSERT_NE(cube, nullptr);
-
     bool contact_detected = false;
 
     for (int i = 0; i < 780; ++i)
     {
-        world.Step(1.0f / 60.0f);
-        contact_detected |= world.GetContactCount() > 0;
-        CheckTowerPose(pillar->GetBody(), cube->GetBody());
+        m_world.Step(kFixedDt);
+
+        contact_detected |= m_world.GetContactCount() > 0;
+
+        CheckTowerPose();
     }
 
     EXPECT_TRUE(contact_detected);
 }
 
-TEST(Tower, BoxesCollideWithEachOther)
+TEST_F(Tower, BoxesCollideWithEachOther)
 {
-    siege_lab::SceneObjects<4> scene;
-    siege_lab::PhysicsWorld world;
-    siege_lab::LevelBuilder builder;
-
-    RegisterGround(world);
-
-    siege_lab::LevelEntities entities =
-        builder.BuildPillarCube(scene, world);
-
-    auto* pillar = static_cast<siege_lab::PillarBlock*>(
-        scene.Get(entities.pillar_id));
-
-    auto* cube = static_cast<siege_lab::CubeBlock*>(
-        scene.Get(entities.cube_id));
-
-    ASSERT_NE(pillar, nullptr);
-    ASSERT_NE(cube, nullptr);
-
-    cube->SetPosition({ 0.0f, 4.5f, 0.0f });
-    cube->GetBody().setVelocity(0.0f, -2.0f, 0.0f);
+    m_cube->SetPosition({ 0.0f, 4.5f, 0.0f });
+    m_cube->GetBody().setVelocity(0.0f, -2.0f, 0.0f);
 
     for (int i = 0; i < 120; ++i)
     {
-        world.Step(1.0f / 60.0f);
+        m_world.Step(kFixedDt);
 
         cyclone::Vector3 pillar_position =
-            pillar->GetBody().getPosition();
+            m_pillar->GetBody().getPosition();
 
         cyclone::Vector3 cube_position =
-            cube->GetBody().getPosition();
+            m_cube->GetBody().getPosition();
 
         EXPECT_GE(cube_position.y - pillar_position.y, 1.8f);
     }
 
-    EXPECT_NEAR(cube->GetBody().getPosition().y, 3.5f, 0.10f);
+    EXPECT_NEAR(
+        m_cube->GetBody().getPosition().y, 3.5f, 0.10f);
 }
 
-TEST(Tower, OffCenterHitProducesRotation)
+TEST_F(Tower, OffCenterHitProducesRotation)
 {
-    siege_lab::SceneObjects<4> scene;
-    siege_lab::PhysicsWorld world;
-    siege_lab::LevelBuilder builder;
-
-    RegisterGround(world);
-
-    siege_lab::LevelEntities entities =
-        builder.BuildPillarCube(scene, world);
-
-    auto* pillar = scene.Get(entities.pillar_id);
-    auto* cube = scene.Get(entities.cube_id);
-
-    ASSERT_NE(pillar, nullptr);
-    ASSERT_NE(cube, nullptr);
-
-    CreateTestProjectile(scene, world);
-    ASSERT_EQ(world.GetRegistrationCount(), 3u);
+    ASSERT_NO_FATAL_FAILURE(CreateTestProjectile());
+    ASSERT_EQ(m_world.GetRegistrationCount(), 3u);
 
     float max_tilt = 0.0f;
     bool cube_fell = false;
 
     for (int i = 0; i < 600; ++i)
     {
-        world.Step(1.0f / 60.0f);
+        m_world.Step(kFixedDt);
 
-        max_tilt = std::max(max_tilt, GetTilt(pillar->GetBody()));
+        max_tilt = std::max(
+            max_tilt, GetTilt(m_pillar->GetBody()));
 
-        if (cube->GetBody().getPosition().y <= 1.0f)
+        if (m_cube->GetBody().getPosition().y <= 1.0f)
         {
             cube_fell = true;
         }
