@@ -113,6 +113,7 @@ namespace siege_lab
     TrajectoryObstacle Block::GetTrajectoryObstacle()
     {
         cyclone::Vector3 position = GetBody().getPosition();
+        cyclone::Quaternion orientation = GetBody().getOrientation();
 
         TrajectoryObstacle obstacle{};
 
@@ -128,6 +129,14 @@ namespace siege_lab
             static_cast<float>(m_box.halfSize.x),
             static_cast<float>(m_box.halfSize.y),
             static_cast<float>(m_box.halfSize.z)
+        };
+
+        obstacle.orientation =
+        {
+            static_cast<float>(orientation.i),
+            static_cast<float>(orientation.j),
+            static_cast<float>(orientation.k),
+            static_cast<float>(orientation.r)
         };
 
         return obstacle;
