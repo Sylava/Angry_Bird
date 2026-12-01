@@ -48,5 +48,6 @@
     <ClInclude Include="fixed_timestep.h" />
     <ClInclude Include="block.h" />
     <ClInclude Include="cube_block.h" />
+    <ClInclude Include="level_builder.h" />
   </ItemGroup>
 </Project>

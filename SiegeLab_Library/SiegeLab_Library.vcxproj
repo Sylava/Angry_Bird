@@ -165,6 +165,7 @@
     <ClInclude Include="input_snapshot.h" />
     <ClInclude Include="i_camera_controller.h" />
     <ClInclude Include="launcher.h" />
+    <ClInclude Include="level_builder.h" />
     <ClInclude Include="object_pool.h" />
     <ClInclude Include="orbit_camera.h" />
     <ClInclude Include="pch.h" />
