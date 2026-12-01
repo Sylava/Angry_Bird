@@ -602,4 +602,115 @@ namespace siege_lab
         EXPECT_FALSE(world.IsDetectionComplete());
     }
 
+    TEST(PhysicsWorld, ResetClearsRegistrations)
+    {
+        StandardProjectile projectile;
+        PhysicsWorld world;
+
+        world.RegisterSphere(
+            { 0, 1 }, projectile.GetBody(), projectile.GetSphere());
+
+        ASSERT_EQ(world.GetRegistrationCount(), 1u);
+
+        world.Reset();
+
+        EXPECT_EQ(world.GetRegistrationCount(), 0u);
+    }
+
+    TEST(PhysicsWorld, ResetClearsContacts)
+    {
+        StandardProjectile projectile;
+        InitializeGroundContact(projectile);
+
+        cyclone::CollisionPlane ground;
+        ground.direction = cyclone::Vector3(0.0f, 1.0f, 0.0f);
+        ground.offset = 0.0f;
+
+        PhysicsWorld world;
+        world.RegisterSphere(
+            { 0, 1 }, projectile.GetBody(), projectile.GetSphere());
+        world.RegisterPlane(ground);
+
+        world.Step(1.0f / 60.0f);
+
+        ASSERT_GE(world.GetContactCount(), 1u);
+
+        world.Reset();
+
+        EXPECT_EQ(world.GetContactCount(), 0u);
+        EXPECT_TRUE(world.IsDetectionComplete());
+    }
+
+    TEST(PhysicsWorld, ResetClearsPlanes)
+    {
+        StandardProjectile projectile;
+        InitializeGroundContact(projectile);
+
+        cyclone::CollisionPlane ground;
+        ground.direction = cyclone::Vector3(0.0f, 1.0f, 0.0f);
+        ground.offset = 0.0f;
+
+        PhysicsWorld world;
+        world.RegisterPlane(ground);
+
+        world.Reset();
+
+        world.RegisterSphere(
+            { 0, 1 }, projectile.GetBody(), projectile.GetSphere());
+
+        world.Step(1.0f / 60.0f);
+
+        EXPECT_EQ(world.GetContactCount(), 0u);
+    }
+
+    TEST(PhysicsWorld, ResetPreservesSceneObjects)
+    {
+        SceneObjects<1> scene;
+        PhysicsWorld world;
+
+        const EntityId id = scene.CreateEntity<StandardProjectile>();
+
+        GameEntity* entity = scene.Get(id);
+        ASSERT_NE(entity, nullptr);
+
+        StandardProjectile* projectile =
+            static_cast<StandardProjectile*>(entity);
+
+        world.RegisterSphere(
+            id, projectile->GetBody(), projectile->GetSphere());
+
+        world.Reset();
+
+        EXPECT_EQ(world.GetRegistrationCount(), 0u);
+        EXPECT_EQ(scene.GetCount(), 1u);
+        EXPECT_EQ(scene.Get(id), entity);
+    }
+
+    TEST(PhysicsWorld, ResetRestoresCompleteDetection)
+    {
+        StandardProjectile projectile;
+        InitializeGroundContact(projectile);
+
+        cyclone::CollisionPlane ground;
+        ground.direction = cyclone::Vector3(0.0f, 1.0f, 0.0f);
+        ground.offset = 0.0f;
+
+        PhysicsWorld world;
+        world.RegisterSphere(
+            { 0, 1 }, projectile.GetBody(), projectile.GetSphere());
+
+        for (int i = 0; i < 257; ++i)
+        {
+            world.RegisterPlane(ground);
+        }
+
+        world.Step(1.0f / 60.0f);
+        ASSERT_FALSE(world.IsDetectionComplete());
+
+        world.Reset();
+
+        EXPECT_TRUE(world.IsDetectionComplete());
+        EXPECT_EQ(world.GetContactCount(), 0u);
+    }
+
 }  // namespace siege_lab

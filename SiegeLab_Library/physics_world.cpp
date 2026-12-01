@@ -295,4 +295,12 @@ namespace siege_lab
     {
         return m_detection_complete;
     }
+
+    void PhysicsWorld::Reset()
+    {
+        m_registrations.clear();
+        m_planes.clear();
+
+        ResetContactData();
+    }
 }  // namespace siege_lab

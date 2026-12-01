@@ -75,6 +75,7 @@ namespace siege_lab
         std::size_t GetRegistrationCount() const;
         void Step(float _dt);
         void RegisterPlane(const cyclone::CollisionPlane& _plane);
+        void Reset();
 
         unsigned GetContactCount() const;
         bool IsDetectionComplete() const;
