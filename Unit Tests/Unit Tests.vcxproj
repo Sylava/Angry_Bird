@@ -105,6 +105,7 @@
     <ClCompile Include="..\SiegeLab_Library\launcher_test.cpp" />
     <ClCompile Include="block_test.cpp" />
     <ClCompile Include="camera_manager_test.cpp" />
+    <ClCompile Include="cube_block_test.cpp" />
     <ClCompile Include="fixed_timestep_test.cpp" />
     <ClCompile Include="game_entity_test.cpp" />
     <ClCompile Include="object_pool_test.cpp" />

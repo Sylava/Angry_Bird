@@ -17,6 +17,7 @@
     <ClCompile Include="block.cpp" />
     <ClCompile Include="pillar_block.h" />
     <ClCompile Include="pillar_block.cpp" />
+    <ClCompile Include="cube_block.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="camera_manager.h" />
@@ -48,5 +49,6 @@
     <ClInclude Include="physics_registration.h" />
     <ClInclude Include="fixed_timestep.h" />
     <ClInclude Include="block.h" />
+    <ClInclude Include="cube_block.h" />
   </ItemGroup>
 </Project>

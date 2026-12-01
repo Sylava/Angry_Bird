@@ -154,6 +154,7 @@
   <ItemGroup>
     <ClInclude Include="block.h" />
     <ClInclude Include="camera_manager.h" />
+    <ClInclude Include="cube_block.h" />
     <ClInclude Include="entity_id.h" />
     <ClInclude Include="fixed_timestep.h" />
     <ClInclude Include="framework.h" />
@@ -185,6 +186,7 @@
   <ItemGroup>
     <ClCompile Include="block.cpp" />
     <ClCompile Include="camera_manager.cpp" />
+    <ClCompile Include="cube_block.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="heavy_projectile.cpp" />
     <ClCompile Include="input_controller.cpp" />
