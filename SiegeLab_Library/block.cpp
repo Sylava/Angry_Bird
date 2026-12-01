@@ -112,7 +112,25 @@ namespace siege_lab
 
     TrajectoryObstacle Block::GetTrajectoryObstacle()
     {
-        return TrajectoryObstacle();
+        cyclone::Vector3 position = GetBody().getPosition();
+
+        TrajectoryObstacle obstacle{};
+
+        obstacle.position =
+        {
+            static_cast<float>(position.x),
+            static_cast<float>(position.y),
+            static_cast<float>(position.z)
+        };
+
+        obstacle.half_size =
+        {
+            static_cast<float>(m_box.halfSize.x),
+            static_cast<float>(m_box.halfSize.y),
+            static_cast<float>(m_box.halfSize.z)
+        };
+
+        return obstacle;
     }
 
 }
