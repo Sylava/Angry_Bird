@@ -12,7 +12,14 @@ namespace siege_lab
             _size.x * 0.5f,
             _size.y * 0.5f,
             _size.z * 0.5f);
+
+        ConfigureInertia(_mass, _size);
     }
+
+    void Block::ConfigureInertia(float _mass, Vector3 _size)
+    {
+    }
+
     Block::Block()
     {
         m_box.body = &GetBody();

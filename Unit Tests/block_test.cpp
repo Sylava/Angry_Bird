@@ -45,3 +45,15 @@ TEST(Block, ConfiguresHalfSize)
     EXPECT_NEAR(half_size.y, 1.5f, 0.0001f);
     EXPECT_NEAR(half_size.z, 0.5f, 0.0001f);
 }
+
+TEST(Block, ConfiguresInertiaTensor)
+{
+    TestBlock block(3.0f, { 1.0f, 3.0f, 1.0f });
+
+    cyclone::Matrix3 tensor =
+        block.GetBody().getInverseInertiaTensor();
+
+    EXPECT_NEAR(tensor.data[0], 0.4f, 0.0001f);
+    EXPECT_NEAR(tensor.data[4], 2.0f, 0.0001f);
+    EXPECT_NEAR(tensor.data[8], 0.4f, 0.0001f);
+}
