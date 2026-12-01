@@ -197,6 +197,8 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="physics_world.cpp" />
+    <ClCompile Include="pillar_block.cpp" />
+    <ClCompile Include="pillar_block.h" />
     <ClCompile Include="trajectory_predictor.cpp" />
     <ClCompile Include="projectile.cpp" />
     <ClCompile Include="standard_projectile.cpp" />
