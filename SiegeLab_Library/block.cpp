@@ -15,6 +15,8 @@ namespace siege_lab
 
         ConfigureInertia(_mass, _size);
         InitializeBody();
+
+        m_box.calculateInternals();
     }
 
     void Block::ConfigureInertia(float _mass, Vector3 _size)
@@ -39,8 +41,19 @@ namespace siege_lab
     {
         cyclone::RigidBody& body = GetBody();
 
+        body.setPosition(0.0f, 0.0f, 0.0f);
+        body.setOrientation(1.0f, 0.0f, 0.0f, 0.0f);
+        body.setVelocity(0.0f, 0.0f, 0.0f);
+        body.setRotation(0.0f, 0.0f, 0.0f);
+
         body.setAcceleration(0.0f, -9.81f, 0.0f);
         body.setDamping(0.98f, 0.85f);
+
+        body.clearAccumulators();
+        body.setCanSleep(true);
+        body.setAwake(true);
+
+        body.calculateDerivedData();
     }
 
     Block::Block()
