@@ -84,8 +84,15 @@ namespace siege_lab
                 return;
             }
 
-            cyclone::CollisionDetector::boxAndHalfSpace(
-                box, plane, &m_collision_data);
+            if (m_collision_data.contactsLeft < kMaxBoxPlaneContacts)
+            {
+                DetectLimitedBoxPlaneContacts(box, plane);
+            }
+            else
+            {
+                cyclone::CollisionDetector::boxAndHalfSpace(
+                    box, plane, &m_collision_data);
+            }
         }
     }
 

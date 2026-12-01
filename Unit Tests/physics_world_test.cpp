@@ -803,4 +803,27 @@ namespace siege_lab
         EXPECT_FALSE(world.IsDetectionComplete());
     }
 
+    TEST(PhysicsWorld, LastBoxContactDetectionIsComplete)
+    {
+        cyclone::RigidBody body;
+        cyclone::CollisionBox box;
+        InitializeGroundBox(body, box);
+
+        cyclone::CollisionPlane ground{};
+        ground.direction = cyclone::Vector3(0.0f, 1.0f, 0.0f);
+
+        PhysicsWorld world;
+        world.RegisterBox({ 0, 1 }, body, box);
+
+        for (int i = 0; i < 64; ++i)
+        {
+            world.RegisterPlane(ground);
+        }
+
+        world.Step(1.0f / 60.0f);
+
+        EXPECT_EQ(world.GetContactCount(), 256u);
+        EXPECT_TRUE(world.IsDetectionComplete());
+    }
+
 }  // namespace siege_lab
