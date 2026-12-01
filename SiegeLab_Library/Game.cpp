@@ -51,6 +51,13 @@ namespace siege_lab
             input, m_launcher.GetShotSettings(), m_scene_objects);
 
         RegisterEntity(id);
+
+        m_fixed_timestep.Update(
+            dt,
+            [this](float _dt)
+            {
+                m_physics_world.Step(_dt);
+            });
     }
 
     void Game::DrawEntities()
