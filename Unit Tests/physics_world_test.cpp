@@ -345,4 +345,60 @@ namespace siege_lab
 
         EXPECT_GT(distance, 0.9f);
     }
+
+    TEST(PhysicsWorld, RejectsDuplicateRegistration)
+    {
+        StandardProjectile projectile;
+        PhysicsWorld world;
+
+        const EntityId id{ 0, 1 };
+
+        world.RegisterSphere(
+            id, projectile.GetBody(), projectile.GetSphere());
+
+        ASSERT_EQ(world.GetRegistrationCount(), 1u);
+
+        world.RegisterSphere(
+            id, projectile.GetBody(), projectile.GetSphere());
+
+        EXPECT_EQ(world.GetRegistrationCount(), 1u);
+    }
+
+    TEST(PhysicsWorld, RejectsDuplicateBody)
+    {
+        StandardProjectile projectile;
+        PhysicsWorld world;
+
+        world.RegisterSphere(
+            { 0, 1 }, projectile.GetBody(), projectile.GetSphere());
+
+        ASSERT_EQ(world.GetRegistrationCount(), 1u);
+
+        world.RegisterSphere(
+            { 1, 1 }, projectile.GetBody(), projectile.GetSphere());
+
+        EXPECT_EQ(world.GetRegistrationCount(), 1u);
+    }
+
+    TEST(PhysicsWorld, CanRegisterAfterUnregister)
+    {
+        StandardProjectile projectile;
+        PhysicsWorld world;
+
+        const EntityId id{ 0, 1 };
+
+        world.RegisterSphere(
+            id, projectile.GetBody(), projectile.GetSphere());
+
+        ASSERT_EQ(world.GetRegistrationCount(), 1u);
+
+        world.UnregisterObject(id);
+
+        ASSERT_EQ(world.GetRegistrationCount(), 0u);
+
+        world.RegisterSphere(
+            id, projectile.GetBody(), projectile.GetSphere());
+
+        EXPECT_EQ(world.GetRegistrationCount(), 1u);
+    }
 }  // namespace siege_lab

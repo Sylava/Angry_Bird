@@ -240,6 +240,16 @@ namespace siege_lab
         cyclone::CollisionPrimitive& _collider,
         ShapeKind _kind)
     {
+        for (const PhysicsRegistration& registration : m_registrations)
+        {
+            if ((registration.id.slot == _id.slot &&
+                registration.id.generation == _id.generation) ||
+                registration.body == &_body)
+            {
+                return;
+            }
+        }
+
         m_registrations.push_back(
             { _id, &_body, &_collider, _kind });
     }
