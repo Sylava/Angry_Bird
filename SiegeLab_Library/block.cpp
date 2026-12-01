@@ -37,6 +37,10 @@ namespace siege_lab
 
     void Block::InitializeBody()
     {
+        cyclone::RigidBody& body = GetBody();
+
+        body.setAcceleration(0.0f, -9.81f, 0.0f);
+        body.setDamping(0.98f, 0.85f);
     }
 
     Block::Block()
