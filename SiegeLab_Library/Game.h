@@ -49,6 +49,8 @@ namespace siege_lab
         void DrawLauncher() const;
         void DrawTrajectory() const;
         void DrawHud() const;
+        void DrawLauncherHud() const;
+        void DrawGameHud() const;
         void RegisterEntity(EntityId _id);
     };
 }

@@ -134,6 +134,12 @@ namespace siege_lab
 
     void Game::DrawHud() const
     {
+        DrawLauncherHud();
+        DrawGameHud();
+    }
+
+    void Game::DrawLauncherHud() const
+    {
         ShotSettings settings = m_launcher.GetShotSettings();
 
         DrawText(TextFormat("Yaw: %.1f", m_launcher.GetYaw()),
@@ -149,7 +155,10 @@ namespace siege_lab
             settings.projectile_kind == ProjectileKind::kStandard
             ? "Projectile: Standard" : "Projectile: Heavy",
             10, 115, 20, BLACK);
+    }
 
+    void Game::DrawGameHud() const
+    {
         DrawText(TextFormat("Ammo: %d", m_shot_controller.GetAmmo()),
             10, 140, 20, BLACK);
 
