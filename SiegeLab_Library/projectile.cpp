@@ -67,4 +67,9 @@ namespace siege_lab
         body.calculateDerivedData();
         m_sphere.calculateInternals();
     }
+
+    void Projectile::RegisterPhysics(
+        PhysicsWorld& _world, EntityId _id)
+    {
+    }
 }

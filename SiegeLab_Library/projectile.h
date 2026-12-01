@@ -6,6 +6,8 @@
 #include "cyclone/collide_fine.h"
 #include "game_entity.h"
 #include "shot_settings.h"
+#include "entity_id.h"
+#include "physics_world.h"
 
 // Defines the base projectile class with a spherical collider.
 
@@ -28,6 +30,8 @@ namespace siege_lab
         void Draw() override;
 
         void Fire(const ShotSettings& _settings);
+
+        void RegisterPhysics(PhysicsWorld& _world, EntityId _id);
     };
 }
 

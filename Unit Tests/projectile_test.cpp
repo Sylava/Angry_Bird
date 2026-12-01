@@ -203,3 +203,14 @@ TEST(Projectile, PR04_DoesNotCrossGround)
     EXPECT_GE(contact_count, 1u);
     EXPECT_NEAR(body.getPosition().y, 0.5f, 0.1f);
 }
+
+TEST(Projectile, RegistersInPhysicsWorld)
+{
+    siege_lab::StandardProjectile projectile;
+    siege_lab::PhysicsWorld world;
+    siege_lab::EntityId id{ 0, 1 };
+
+    projectile.RegisterPhysics(world, id);
+
+    EXPECT_EQ(world.GetRegistrationCount(), 1u);
+}
