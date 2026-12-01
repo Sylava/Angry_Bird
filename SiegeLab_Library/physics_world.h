@@ -26,6 +26,8 @@ namespace siege_lab
         cyclone::CollisionData m_collision_data{};
         cyclone::ContactResolver m_resolver{ kSolverIterations };
 
+        bool m_detection_complete = true;
+
         void DetectContacts();
         void DetectBoxContacts(const PhysicsRegistration& _registration);
         void DetectSphereContacts(const PhysicsRegistration& _registration);
@@ -73,8 +75,10 @@ namespace siege_lab
         std::size_t GetRegistrationCount() const;
         void Step(float _dt);
         void RegisterPlane(const cyclone::CollisionPlane& _plane);
+        void Reset();
 
         unsigned GetContactCount() const;
+        bool IsDetectionComplete() const;
     };
 }  // namespace siege_lab
 
