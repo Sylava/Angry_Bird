@@ -32,6 +32,22 @@ namespace siege_lab
             entities.cube_id =
                 _scene.template CreateEntity<CubeBlock>();
 
+            auto* pillar = static_cast<PillarBlock*>(
+                _scene.Get(entities.pillar_id));
+
+            auto* cube = static_cast<CubeBlock*>(
+                _scene.Get(entities.cube_id));
+
+            if (pillar != nullptr)
+            {
+                pillar->SetPosition({ 0.0f, 1.5f, 0.0f });
+            }
+
+            if (cube != nullptr)
+            {
+                cube->SetPosition({ 0.0f, 3.5f, 0.0f });
+            }
+
             return entities;
         }
     };
