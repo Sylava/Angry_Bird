@@ -14,10 +14,20 @@ namespace siege_lab
 
         double m_accumulator = 0.0;
 
+        static constexpr double kTimeTolerance = 1e-9;
+
     public:
         template<typename Func>
         void Update(double _frame_dt, Func _step)
         {
+            m_accumulator += _frame_dt;
+
+            while (m_accumulator + kTimeTolerance >= kFixedDt)
+            {
+                _step(static_cast<float>(kFixedDt));
+
+                m_accumulator -= kFixedDt;
+            }
         }
     };
 }
