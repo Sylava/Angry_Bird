@@ -1,6 +1,8 @@
 #include "pch.h"
 
 #include "block.h"
+#include "entity_id.h"
+#include "physics_world.h"
 
 namespace
 {
@@ -124,4 +126,16 @@ TEST(Block, AllowsSleeping)
     TestBlock block(true);
 
     EXPECT_TRUE(block.GetBody().getCanSleep());
+}
+
+TEST(Block, RegistersInPhysicsWorld)
+{
+    TestBlock block(3.0f, { 1.0f, 3.0f, 1.0f });
+
+    siege_lab::PhysicsWorld world;
+    siege_lab::EntityId id{ 0, 1 };
+
+    block.RegisterPhysics(world, id);
+
+    EXPECT_EQ(world.GetRegistrationCount(), 1u);
 }

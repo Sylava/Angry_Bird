@@ -7,6 +7,9 @@
 
 #include "game_entity.h"
 
+#include "entity_id.h"
+#include "physics_world.h"
+
 namespace siege_lab
 {
     class Block : public GameEntity
@@ -24,6 +27,8 @@ namespace siege_lab
         Block();
 
         cyclone::CollisionBox& GetBox();
+
+        void RegisterPhysics(PhysicsWorld& _world, EntityId _id) override;
     };
 }
 
