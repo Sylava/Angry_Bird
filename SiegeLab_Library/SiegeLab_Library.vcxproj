@@ -154,6 +154,7 @@
   <ItemGroup>
     <ClInclude Include="camera_manager.h" />
     <ClInclude Include="entity_id.h" />
+    <ClInclude Include="fixed_timestep.h" />
     <ClInclude Include="framework.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="game_entity.h" />

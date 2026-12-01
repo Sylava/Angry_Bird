@@ -2,6 +2,8 @@
 
 #include "raylib.h"
 
+// Captures keyboard and mouse input using raylib.
+
 namespace siege_lab
 {
     InputSnapshot InputController::Capture() const

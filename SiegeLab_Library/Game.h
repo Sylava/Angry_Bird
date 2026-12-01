@@ -4,13 +4,18 @@
 #include <cstddef>
 
 #include "camera_manager.h"
+#include "entity_id.h"
+#include "fixed_timestep.h"
 #include "input_controller.h"
 #include "launcher.h"
 #include "orbit_camera.h"
+#include "physics_world.h"
 #include "scene_objects.h"
 #include "shot_controller.h"
-#include "trajectory_settings_builder.h"
 #include "trajectory_predictor.h"
+#include "trajectory_renderer.h"
+#include "trajectory_settings_builder.h"
+
 
 namespace siege_lab
 {
@@ -30,6 +35,8 @@ namespace siege_lab
         Launcher m_launcher;
 
         SceneObjects<kSceneCapacity> m_scene_objects;
+        PhysicsWorld m_physics_world;
+        FixedTimestep m_fixed_timestep;
         ShotController m_shot_controller{ kInitialAmmo };
 
         TrajectorySettingsBuilder m_trajectory_settings_builder;
@@ -41,6 +48,9 @@ namespace siege_lab
         void DrawLauncher() const;
         void DrawTrajectory() const;
         void DrawHud() const;
+        void DrawLauncherHud() const;
+        void DrawGameHud() const;
+        void RegisterEntity(EntityId _id);
     };
 }
 

@@ -3,6 +3,8 @@
 
 #include "input_snapshot.h"
 
+// Declares the controller responsible for capturing user input.
+
 namespace siege_lab
 {
     class InputController

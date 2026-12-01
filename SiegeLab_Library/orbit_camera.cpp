@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+// Implements orbital camera movement, rotation and zoom.
+
 namespace siege_lab
 {
     OrbitCamera::OrbitCamera(Vector3 _target, float _yaw,

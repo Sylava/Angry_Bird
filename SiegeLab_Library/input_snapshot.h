@@ -1,6 +1,8 @@
 #ifndef SIEGE_LAB_INPUT_SNAPSHOT_H_
 #define SIEGE_LAB_INPUT_SNAPSHOT_H_
 
+// Stores the user input captured during a frame.
+
 namespace siege_lab
 {
     struct InputSnapshot

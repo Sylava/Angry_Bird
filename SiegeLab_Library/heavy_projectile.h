@@ -3,6 +3,8 @@
 
 #include "projectile.h"
 
+// Defines the heavy projectile and its physical properties.
+
 namespace siege_lab
 {
     class HeavyProjectile : public Projectile
