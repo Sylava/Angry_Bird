@@ -108,7 +108,7 @@ namespace siege_lab
         const TrajectoryResult result =
             m_trajectory_predictor.Predict(settings);
 
-        m_trajectory_renderer.Draw(result);
+        m_trajectory_predictor.Draw(result);
     }
 
     void Game::DrawHud() const

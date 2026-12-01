@@ -12,6 +12,7 @@ namespace siege_lab
 	{
 	public:
 		TrajectoryResult Predict(const TrajectorySettings& _settings) const;
+		void Draw(const TrajectoryResult& _result) const;
 	};
 
 }  // namespace siege_lab

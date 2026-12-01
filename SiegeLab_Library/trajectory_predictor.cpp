@@ -1,18 +1,22 @@
 #include <vector>
 #include <cstddef>
 #include <cyclone/core.h>
-
-#include "trajectory_predictor.h"
 #include <cyclone/body.h>
 #include <cyclone/collide_fine.h>
 #include <cyclone/contacts.h>
+
+#include "trajectory_predictor.h"
 #include "trajectory_obstacle.h"
+#include "raylib.h"
 
 namespace siege_lab
 {
 
     namespace
     {
+        constexpr float kPointRadius = 0.04f;
+        constexpr float kContactRadius = 0.12f;
+
         struct GhostObstacle
         {
             cyclone::RigidBody body;
@@ -223,6 +227,20 @@ namespace siege_lab
             }
         }
         return result;
+    }
+
+    void TrajectoryPredictor::Draw(
+        const TrajectoryResult& _result) const
+    {
+        for (const Vector3& position : _result.positions)
+        {
+            DrawSphere(position, kPointRadius, GREEN);
+        }
+
+        if (_result.has_contact)
+        {
+            DrawSphere(_result.contact_point, kContactRadius, RED);
+        }
     }
 
 }  // namespace siege_lab
