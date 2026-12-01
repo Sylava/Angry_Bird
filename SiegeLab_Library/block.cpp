@@ -18,6 +18,20 @@ namespace siege_lab
 
     void Block::ConfigureInertia(float _mass, Vector3 _size)
     {
+        float x_squared = _size.x * _size.x;
+        float y_squared = _size.y * _size.y;
+        float z_squared = _size.z * _size.z;
+
+        float factor = _mass / 12.0f;
+
+        cyclone::Matrix3 tensor;
+
+        tensor.setDiagonal(
+            factor * (y_squared + z_squared),
+            factor * (x_squared + z_squared),
+            factor * (x_squared + y_squared));
+
+        GetBody().setInertiaTensor(tensor);
     }
 
     Block::Block()
