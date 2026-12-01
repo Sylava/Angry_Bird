@@ -9,9 +9,10 @@
 
 #include "cube_block.h"
 #include "entity_id.h"
+#include "game_entity.h"
+#include "physics_world.h"
 #include "pillar_block.h"
 #include "scene_objects.h"
-#include "physics_world.h"
 
 namespace siege_lab
 {
@@ -62,9 +63,24 @@ namespace siege_lab
 
         template<std::size_t Capacity>
         LevelEntities BuildPillarCube(SceneObjects<Capacity>& _scene,
-            PhysicsWorld&)
+            PhysicsWorld& _world)
         {
-            return BuildPillarCube(_scene);
+            LevelEntities entities = BuildPillarCube(_scene);
+
+            GameEntity* pillar = _scene.Get(entities.pillar_id);
+            GameEntity* cube = _scene.Get(entities.cube_id);
+
+            if (pillar != nullptr)
+            {
+                pillar->RegisterPhysics(_world, entities.pillar_id);
+            }
+
+            if (cube != nullptr)
+            {
+                cube->RegisterPhysics(_world, entities.cube_id);
+            }
+
+            return entities;
         }
     };
 }
