@@ -190,3 +190,22 @@ TEST(Block, CreatesTrajectoryObstacle)
     EXPECT_NEAR(obstacle.half_size.y, 1.5f, 0.0001f);
     EXPECT_NEAR(obstacle.half_size.z, 0.5f, 0.0001f);
 }
+
+TEST(Block, TrajectoryObstacleUsesBodyOrientation)
+{
+    siege_lab::PillarBlock pillar;
+
+    pillar.GetBody().setOrientation(
+        0.70710678f, 0.0f, 0.0f, 0.70710678f);
+
+    pillar.GetBody().calculateDerivedData();
+    pillar.GetBox().calculateInternals();
+
+    siege_lab::TrajectoryObstacle obstacle =
+        pillar.GetTrajectoryObstacle();
+
+    EXPECT_NEAR(obstacle.orientation.x, 0.0f, 0.0001f);
+    EXPECT_NEAR(obstacle.orientation.y, 0.0f, 0.0001f);
+    EXPECT_NEAR(obstacle.orientation.z, 0.70710678f, 0.0001f);
+    EXPECT_NEAR(obstacle.orientation.w, 0.70710678f, 0.0001f);
+}
