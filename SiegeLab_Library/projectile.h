@@ -21,6 +21,8 @@ namespace siege_lab
 
     private:
         cyclone::CollisionSphere m_sphere{};
+        void ConfigureInertia(float _mass, float _radius);
+        void InitializeBody();
 
     public:
         Projectile();

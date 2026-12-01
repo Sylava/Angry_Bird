@@ -16,14 +16,28 @@ namespace siege_lab
 
     void Projectile::ConfigurePhysics(float _mass, float _radius)
     {
-        cyclone::RigidBody& body = GetBody();
+        GetBody().setMass(_mass);
 
-        body.setMass(_mass);
+        ConfigureInertia(_mass, _radius);
+        InitializeBody();
 
+        m_sphere.radius = _radius;
+        m_sphere.calculateInternals();
+    }
+
+    void Projectile::ConfigureInertia(float _mass, float _radius)
+    {
         float inertia = 0.4f * _mass * _radius * _radius;
+
         cyclone::Matrix3 tensor;
         tensor.setDiagonal(inertia, inertia, inertia);
-        body.setInertiaTensor(tensor);
+
+        GetBody().setInertiaTensor(tensor);
+    }
+
+    void Projectile::InitializeBody()
+    {
+        cyclone::RigidBody& body = GetBody();
 
         body.setDamping(1.0f, 0.85f);
         body.setPosition(0.0f, 0.0f, 0.0f);
@@ -35,9 +49,6 @@ namespace siege_lab
         body.setCanSleep(false);
         body.setAwake(true);
         body.calculateDerivedData();
-
-        m_sphere.radius = _radius;
-        m_sphere.calculateInternals();
     }
 
     void Projectile::Draw()
