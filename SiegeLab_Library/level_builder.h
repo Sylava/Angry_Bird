@@ -6,19 +6,33 @@
 #include <cstddef>
 
 #include "cube_block.h"
+#include "entity_id.h"
 #include "pillar_block.h"
 #include "scene_objects.h"
 
 namespace siege_lab
 {
+    struct LevelEntities
+    {
+        EntityId pillar_id{};
+        EntityId cube_id{};
+    };
+
     class LevelBuilder
     {
     public:
         template<std::size_t Capacity>
-        void BuildPillarCube(SceneObjects<Capacity>& _scene)
+        LevelEntities BuildPillarCube(SceneObjects<Capacity>& _scene)
         {
-            _scene.template CreateEntity<PillarBlock>();
-            _scene.template CreateEntity<CubeBlock>();
+            LevelEntities entities;
+
+            entities.pillar_id =
+                _scene.template CreateEntity<PillarBlock>();
+
+            entities.cube_id =
+                _scene.template CreateEntity<CubeBlock>();
+
+            return entities;
         }
     };
 }
