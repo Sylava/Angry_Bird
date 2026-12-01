@@ -71,5 +71,6 @@ namespace siege_lab
     void Projectile::RegisterPhysics(
         PhysicsWorld& _world, EntityId _id)
     {
+        _world.RegisterSphere(_id, GetBody(), m_sphere);
     }
 }
