@@ -713,4 +713,68 @@ namespace siege_lab
         EXPECT_EQ(world.GetContactCount(), 0u);
     }
 
+    TEST(PhysicsWorld, NoDoubleIntegrationAfterMerge)
+    {
+        StandardProjectile projectile;
+        InitializeFallingProjectile(projectile);
+
+        cyclone::RigidBody& body = projectile.GetBody();
+        body.setPosition(0.0f, 10.0f, 0.0f);
+        body.setVelocity(1.0f, 0.0f, 0.0f);
+        body.setAcceleration(0.0f, 0.0f, 0.0f);
+        body.calculateDerivedData();
+
+        PhysicsWorld world;
+        world.RegisterSphere(
+            { 0, 1 }, body, projectile.GetSphere());
+
+        constexpr float kFixedDt = 1.0f / 60.0f;
+
+        for (int i = 0; i < 60; ++i)
+        {
+            world.Step(kFixedDt);
+        }
+
+        EXPECT_NEAR(body.getPosition().x, 1.0f, 0.001f);
+    }
+
+    TEST(PhysicsWorld, UnregisterBeforeDeletion)
+    {
+        SceneObjects<1> scene;
+        PhysicsWorld world;
+
+        const EntityId id = scene.CreateEntity<StandardProjectile>();
+
+        GameEntity* entity = scene.Get(id);
+        ASSERT_NE(entity, nullptr);
+
+        StandardProjectile* projectile =
+            static_cast<StandardProjectile*>(entity);
+
+        InitializeGroundContact(*projectile);
+
+        cyclone::CollisionPlane ground;
+        ground.direction = cyclone::Vector3(0.0f, 1.0f, 0.0f);
+        ground.offset = 0.0f;
+
+        world.RegisterPlane(ground);
+        world.RegisterSphere(
+            id, projectile->GetBody(), projectile->GetSphere());
+
+        world.Step(1.0f / 60.0f);
+
+        ASSERT_GE(world.GetContactCount(), 1u);
+        ASSERT_TRUE(scene.RequestRemoval(id));
+
+        world.UnregisterObject(id);
+        scene.FlushRemovals();
+
+        EXPECT_EQ(world.GetRegistrationCount(), 0u);
+        EXPECT_EQ(scene.Get(id), nullptr);
+
+        world.Step(1.0f / 60.0f);
+
+        EXPECT_EQ(world.GetContactCount(), 0u);
+    }
+
 }  // namespace siege_lab
