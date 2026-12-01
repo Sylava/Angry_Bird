@@ -43,7 +43,7 @@ namespace siege_lab
                 --m_ammo;
             }
 
-            return {};
+            return id;
         }
     };
 }
