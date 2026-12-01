@@ -102,6 +102,12 @@ namespace siege_lab
 
     void Block::SetPosition(Vector3 _position)
     {
+        cyclone::RigidBody& body = GetBody();
+
+        body.setPosition(_position.x, _position.y, _position.z);
+        body.calculateDerivedData();
+
+        m_box.calculateInternals();
     }
 
 }
