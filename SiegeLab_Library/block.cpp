@@ -6,6 +6,7 @@ namespace siege_lab
 {
     Block::Block()
     {
+        m_box.body = &GetBody();
     }
 
     cyclone::CollisionBox& Block::GetBox()
