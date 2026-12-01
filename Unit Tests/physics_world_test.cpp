@@ -438,4 +438,27 @@ namespace siege_lab
         ExpectSameVector(body.getPosition(), initial_position);
     }
 
+    TEST(PhysicsWorld, IgnoresFixedFixedContacts)
+    {
+        StandardProjectile first;
+        StandardProjectile second;
+
+        InitializeCollisionSphere(first, -0.45f);
+        InitializeCollisionSphere(second, 0.45f);
+
+        MakeBodyFixed(first.GetBody());
+        MakeBodyFixed(second.GetBody());
+
+        PhysicsWorld world;
+
+        world.RegisterSphere(
+            { 0, 1 }, first.GetBody(), first.GetSphere());
+        world.RegisterSphere(
+            { 1, 1 }, second.GetBody(), second.GetSphere());
+
+        world.Step(1.0f / 60.0f);
+
+        EXPECT_EQ(world.GetContactCount(), 0u);
+    }
+
 }  // namespace siege_lab
