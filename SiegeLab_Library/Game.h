@@ -8,6 +8,7 @@
 #include "fixed_timestep.h"
 #include "input_controller.h"
 #include "launcher.h"
+#include "level_builder.h"
 #include "orbit_camera.h"
 #include "physics_world.h"
 #include "scene_objects.h"
@@ -37,6 +38,8 @@ namespace siege_lab
         PhysicsWorld m_physics_world;
         FixedTimestep m_fixed_timestep;
         ShotController m_shot_controller{ kInitialAmmo };
+        LevelBuilder m_level_builder;
+        LevelEntities m_level_entities{};
 
         TrajectorySettingsBuilder m_trajectory_settings_builder;
         TrajectoryPredictor m_trajectory_predictor;

@@ -27,6 +27,9 @@ namespace siege_lab
         ground.offset = 0.0f;
 
         m_physics_world.RegisterPlane(ground);
+
+        m_level_entities = m_level_builder.BuildPillarCube(
+            m_scene_objects, m_physics_world);
     }
 
     void Game::Run()
@@ -82,8 +85,7 @@ namespace siege_lab
 
         DrawLauncher();
         DrawGrid(20, 1.0f);
-        DrawCube({ 0, 1, 0 }, 2, 2, 2, RED);
-        DrawCubeWires({ 0, 1, 0 }, 2, 2, 2, BLACK);
+       
 
         DrawEntities();
         DrawTrajectory();
