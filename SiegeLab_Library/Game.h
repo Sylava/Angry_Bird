@@ -3,6 +3,8 @@
 
 #include <cstddef>
 
+#include "fixed_timestep.h"
+#include "physics_world.h"
 #include "camera_manager.h"
 #include "input_controller.h"
 #include "launcher.h"
@@ -12,6 +14,7 @@
 #include "trajectory_settings_builder.h"
 #include "trajectory_predictor.h"
 #include "trajectory_renderer.h"
+
 
 namespace siege_lab
 {
@@ -31,6 +34,8 @@ namespace siege_lab
         Launcher m_launcher;
 
         SceneObjects<kSceneCapacity> m_scene_objects;
+        PhysicsWorld m_physics_world;
+        FixedTimestep m_fixed_timestep;
         ShotController m_shot_controller{ kInitialAmmo };
 
         TrajectorySettingsBuilder m_trajectory_settings_builder;

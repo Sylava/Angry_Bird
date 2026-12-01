@@ -15,6 +15,12 @@ namespace siege_lab
         m_launcher({ -8, 1, 0 }, 0, 30, 16)
     {
         m_camera_manager.SetController(&m_camera);
+
+        cyclone::CollisionPlane ground;
+        ground.direction = cyclone::Vector3(0.0f, 1.0f, 0.0f);
+        ground.offset = 0.0f;
+
+        m_physics_world.RegisterPlane(ground);
     }
 
     void Game::Run()
