@@ -7,6 +7,8 @@
 #include "trajectory_settings.h"
 #include "trajectory_result.h"
 #include "trajectory_obstacle.h"
+#include "game_entity.h"
+#include "entity_id.h"
 
 namespace siege_lab
 {
@@ -45,8 +47,10 @@ namespace siege_lab
         m_camera_manager.Update(input, dt);
         m_launcher.Update(input, dt);
 
-        m_shot_controller.Update(
+        EntityId id = m_shot_controller.Update(
             input, m_launcher.GetShotSettings(), m_scene_objects);
+
+        RegisterEntity(id);
     }
 
     void Game::DrawEntities()
@@ -141,5 +145,17 @@ namespace siege_lab
         DrawText(TextFormat("Entities: %d",
             static_cast<int>(m_scene_objects.GetCount())),
             10, 165, 20, BLACK);
+    }
+
+    void Game::RegisterEntity(EntityId _id)
+    {
+        GameEntity* entity = m_scene_objects.Get(_id);
+
+        if (entity == nullptr)
+        {
+            return;
+        }
+
+        entity->RegisterPhysics(m_physics_world, _id);
     }
 }

@@ -3,6 +3,7 @@
 
 #include <cstddef>
 
+#include "entity_id.h"
 #include "fixed_timestep.h"
 #include "physics_world.h"
 #include "camera_manager.h"
@@ -48,6 +49,7 @@ namespace siege_lab
         void DrawLauncher() const;
         void DrawTrajectory() const;
         void DrawHud() const;
+        void RegisterEntity(EntityId _id);
     };
 }
 
