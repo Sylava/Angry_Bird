@@ -66,8 +66,9 @@ namespace siege_lab
         return m_box;
     }
 
-    void Block::RegisterPhysics(PhysicsWorld&, EntityId)
+    void Block::RegisterPhysics(PhysicsWorld& _world, EntityId _id)
     {
+        _world.RegisterBox(_id, GetBody(), m_box);
     }
 
 }
