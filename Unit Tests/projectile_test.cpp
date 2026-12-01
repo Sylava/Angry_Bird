@@ -214,3 +214,27 @@ TEST(Projectile, RegistersInPhysicsWorld)
 
     EXPECT_EQ(world.GetRegistrationCount(), 1u);
 }
+
+TEST(Projectile, MovesAfterPhysicsRegistration)
+{
+    siege_lab::StandardProjectile projectile;
+    siege_lab::PhysicsWorld world;
+
+    cyclone::RigidBody& body = projectile.GetBody();
+
+    body.setPosition(0.0f, 20.0f, 0.0f);
+    body.calculateDerivedData();
+    projectile.GetSphere().calculateInternals();
+
+    projectile.RegisterPhysics(world, { 0, 1 });
+
+    constexpr float kFixedDt = 1.0f / 60.0f;
+
+    for (int i = 0; i < 60; ++i)
+    {
+        world.Step(kFixedDt);
+    }
+
+    EXPECT_NEAR(body.getVelocity().y, -9.81f, 0.05f);
+    EXPECT_NEAR(body.getPosition().y, 15.01f, 0.1f);
+}
