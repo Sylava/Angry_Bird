@@ -6,6 +6,8 @@
 #include "entity_id.h"
 #include "game_entity.h"
 
+#include "pillar_block.h"
+
 TEST(LevelBuilder, CreatesPillarAndCube)
 {
     siege_lab::SceneObjects<4> scene;
@@ -63,4 +65,37 @@ TEST(LevelBuilder, PositionsCube)
     EXPECT_NEAR(position.x, 0.0f, 0.0001f);
     EXPECT_NEAR(position.y, 3.5f, 0.0001f);
     EXPECT_NEAR(position.z, 0.0f, 0.0001f);
+}
+
+TEST(LevelBuilder, RejectsInsufficientCapacity)
+{
+    siege_lab::SceneObjects<1> scene;
+    siege_lab::LevelBuilder builder;
+
+    siege_lab::LevelEntities entities =
+        builder.BuildPillarCube(scene);
+
+    EXPECT_EQ(scene.GetCount(), 0u);
+    EXPECT_EQ(entities.pillar_id.slot, -1);
+    EXPECT_EQ(entities.cube_id.slot, -1);
+}
+
+TEST(LevelBuilder, PreservesExistingEntities)
+{
+    siege_lab::SceneObjects<2> scene;
+    siege_lab::LevelBuilder builder;
+
+    siege_lab::EntityId existing_id =
+        scene.CreateEntity<siege_lab::PillarBlock>();
+
+    siege_lab::GameEntity* existing = scene.Get(existing_id);
+    ASSERT_NE(existing, nullptr);
+
+    siege_lab::LevelEntities entities =
+        builder.BuildPillarCube(scene);
+
+    EXPECT_EQ(scene.GetCount(), 1u);
+    EXPECT_EQ(scene.Get(existing_id), existing);
+    EXPECT_EQ(entities.pillar_id.slot, -1);
+    EXPECT_EQ(entities.cube_id.slot, -1);
 }
