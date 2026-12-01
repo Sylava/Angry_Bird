@@ -58,6 +58,7 @@ namespace siege_lab
         {
             if (m_collision_data.contactsLeft <= 0)
             {
+                m_detection_complete = false;
                 return;
             }
 
@@ -75,8 +76,9 @@ namespace siege_lab
 
         for (const cyclone::CollisionPlane& plane : m_planes)
         {
-            if (m_collision_data.contactsLeft < 8)
+            if (m_collision_data.contactsLeft <= 8)
             {
+                m_detection_complete = false;
                 return;
             }
 
@@ -89,14 +91,11 @@ namespace siege_lab
     {
         for (std::size_t i = 0; i < m_registrations.size(); ++i)
         {
-            for (std::size_t j = i + 1; j < m_registrations.size(); ++j)
+            for (std::size_t j = i + 1;
+                j < m_registrations.size(); ++j)
             {
-                if (m_collision_data.contactsLeft <= 0)
-                {
-                    return;
-                }
-
-                DetectObjectPair(m_registrations[i], m_registrations[j]);
+                DetectObjectPair(
+                    m_registrations[i], m_registrations[j]);
             }
         }
     }
@@ -109,6 +108,12 @@ namespace siege_lab
             (_first.body->getInverseMass() <= 0.0f &&
                 _second.body->getInverseMass() <= 0.0f))
         {
+            return;
+        }
+
+        if (m_collision_data.contactsLeft <= 0)
+        {
+            m_detection_complete = false;
             return;
         }
 
@@ -256,6 +261,8 @@ namespace siege_lab
 
     void PhysicsWorld::ResetContactData()
     {
+        m_detection_complete = true;
+
         m_collision_data.contactArray = m_contacts.data();
         m_collision_data.reset(kMaxContacts);
 
@@ -282,5 +289,10 @@ namespace siege_lab
                 DetectBoxContacts(registration);
             }
         }
+    }
+
+    bool PhysicsWorld::IsDetectionComplete() const
+    {
+        return m_detection_complete;
     }
 }  // namespace siege_lab

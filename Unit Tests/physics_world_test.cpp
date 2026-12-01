@@ -1,7 +1,8 @@
+#include <array>
+#include <cstddef>
+
 #include "pch.h"
-
 #include "gtest/gtest.h"
-
 #include "physics_world.h"
 #include "scene_objects.h"
 #include "standard_projectile.h"
@@ -459,6 +460,146 @@ namespace siege_lab
         world.Step(1.0f / 60.0f);
 
         EXPECT_EQ(world.GetContactCount(), 0u);
+    }
+
+    TEST(PhysicsWorld, EmptyWorldDetectionIsComplete)
+    {
+        PhysicsWorld world;
+
+        world.Step(1.0f / 60.0f);
+
+        EXPECT_TRUE(world.IsDetectionComplete());
+    }
+
+    TEST(PhysicsWorld, NormalDetectionIsComplete)
+    {
+        StandardProjectile first;
+        StandardProjectile second;
+
+        InitializeCollisionSphere(first, -0.45f);
+        InitializeCollisionSphere(second, 0.45f);
+
+        PhysicsWorld world;
+
+        world.RegisterSphere(
+            { 0, 1 }, first.GetBody(), first.GetSphere());
+        world.RegisterSphere(
+            { 1, 1 }, second.GetBody(), second.GetSphere());
+
+        world.Step(1.0f / 60.0f);
+
+        EXPECT_EQ(world.GetContactCount(), 1u);
+        EXPECT_TRUE(world.IsDetectionComplete());
+    }
+
+    TEST(PhysicsWorld, SaturatedDetectionIsIncomplete)
+    {
+        StandardProjectile projectile;
+        InitializeGroundContact(projectile);
+
+        cyclone::CollisionPlane ground;
+        ground.direction = cyclone::Vector3(0.0f, 1.0f, 0.0f);
+        ground.offset = 0.0f;
+
+        PhysicsWorld world;
+        world.RegisterSphere(
+            { 0, 1 }, projectile.GetBody(), projectile.GetSphere());
+
+        for (int i = 0; i < 257; ++i)
+        {
+            world.RegisterPlane(ground);
+        }
+
+        world.Step(1.0f / 60.0f);
+
+        EXPECT_EQ(world.GetContactCount(), 256u);
+        EXPECT_FALSE(world.IsDetectionComplete());
+        world.UnregisterObject({ 0, 1 });
+
+        world.Step(1.0f / 60.0f);
+
+        EXPECT_EQ(world.GetContactCount(), 0u);
+        EXPECT_TRUE(world.IsDetectionComplete());
+    }
+
+    TEST(PhysicsWorld, FullContactBufferCanBeComplete)
+    {
+        StandardProjectile projectile;
+        InitializeGroundContact(projectile);
+
+        cyclone::CollisionPlane ground;
+        ground.direction = cyclone::Vector3(0.0f, 1.0f, 0.0f);
+        ground.offset = 0.0f;
+
+        PhysicsWorld world;
+        world.RegisterSphere(
+            { 0, 1 }, projectile.GetBody(), projectile.GetSphere());
+
+        for (int i = 0; i < 256; ++i)
+        {
+            world.RegisterPlane(ground);
+        }
+
+        world.Step(1.0f / 60.0f);
+
+        EXPECT_EQ(world.GetContactCount(), 256u);
+        EXPECT_TRUE(world.IsDetectionComplete());
+    }
+
+    TEST(PhysicsWorld, SaturatedObjectDetectionIsIncomplete)
+    {
+        std::array<StandardProjectile, 24> projectiles;
+        PhysicsWorld world;
+
+        for (std::size_t i = 0; i < projectiles.size(); ++i)
+        {
+            StandardProjectile& projectile = projectiles[i];
+
+            InitializeCollisionSphere(
+                projectile, static_cast<float>(i) * 0.01f);
+
+            world.RegisterSphere(
+                { static_cast<int>(i), 1 },
+                projectile.GetBody(), projectile.GetSphere());
+        }
+
+        world.Step(1.0f / 60.0f);
+
+        EXPECT_EQ(world.GetContactCount(), 256u);
+        EXPECT_FALSE(world.IsDetectionComplete());
+    }
+
+    TEST(PhysicsWorld, InsufficientCapacityForBoxContacts)
+    {
+        StandardProjectile projectile;
+        cyclone::RigidBody body;
+        cyclone::CollisionBox box;
+
+        InitializeGroundContact(projectile);
+        InitializeGroundBox(body, box);
+
+        body.setPosition(5.0f, 0.45f, 0.0f);
+        body.calculateDerivedData();
+        box.calculateInternals();
+
+        cyclone::CollisionPlane ground;
+        ground.direction = cyclone::Vector3(0.0f, 1.0f, 0.0f);
+        ground.offset = 0.0f;
+
+        PhysicsWorld world;
+        world.RegisterSphere(
+            { 0, 1 }, projectile.GetBody(), projectile.GetSphere());
+        world.RegisterBox({ 1, 1 }, body, box);
+
+        for (int i = 0; i < 248; ++i)
+        {
+            world.RegisterPlane(ground);
+        }
+
+        world.Step(1.0f / 60.0f);
+
+        EXPECT_EQ(world.GetContactCount(), 248u);
+        EXPECT_FALSE(world.IsDetectionComplete());
     }
 
 }  // namespace siege_lab
