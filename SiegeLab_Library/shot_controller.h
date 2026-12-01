@@ -1,8 +1,14 @@
+// Manages projectile firing and ammunition consumption.
+
 #ifndef SIEGE_LAB_SHOT_CONTROLLER_H_
 #define SIEGE_LAB_SHOT_CONTROLLER_H_
 
+#include <cstddef>
+
+#include "entity_id.h"
 #include "input_snapshot.h"
 #include "projectile_factory.h"
+#include "scene_objects.h"
 #include "shot_settings.h"
 
 namespace siege_lab
@@ -24,14 +30,14 @@ namespace siege_lab
         }
 
         template<std::size_t Capacity>
-        void Update(
+        EntityId Update(
             const InputSnapshot& _input,
             const ShotSettings& _settings,
             SceneObjects<Capacity>& _scene)
         {
             if (!_input.fire_pressed || m_ammo <= 0)
             {
-                return;
+                return {};
             }
 
             EntityId id = ProjectileFactory::Create(_scene, _settings);
@@ -40,6 +46,8 @@ namespace siege_lab
             {
                 --m_ammo;
             }
+
+            return id;
         }
     };
 }

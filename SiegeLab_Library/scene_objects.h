@@ -11,6 +11,8 @@
 #include "game_entity.h"
 #include "object_pool.h"
 
+// Manages entity ownership, creation and deferred removal.
+
 namespace siege_lab
 {
     template<std::size_t Capacity>

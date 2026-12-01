@@ -1,5 +1,7 @@
 #include "camera_manager.h"
 
+// Delegates camera updates and access to the active controller.
+
 namespace siege_lab
 {
     void CameraManager::SetController(ICameraController* _controller)

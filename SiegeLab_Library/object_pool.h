@@ -9,6 +9,7 @@
 
 #include "entity_id.h"
 
+// Manages objects in a fixed-capacity pool with stable addresses.
 
 namespace siege_lab
 {

@@ -1,12 +1,18 @@
+// Implements the main game loop and gameplay integration.
+
+
 #include "Game.h"
 
+#include "cyclone/collide_fine.h"
 #include "raylib.h"
 
+#include "entity_id.h"
+#include "game_entity.h"
 #include "input_snapshot.h"
 #include "shot_settings.h"
-#include "trajectory_settings.h"
-#include "trajectory_result.h"
 #include "trajectory_obstacle.h"
+#include "trajectory_result.h"
+#include "trajectory_settings.h"
 
 namespace siege_lab
 {
@@ -15,6 +21,12 @@ namespace siege_lab
         m_launcher({ -8, 1, 0 }, 0, 30, 16)
     {
         m_camera_manager.SetController(&m_camera);
+
+        cyclone::CollisionPlane ground;
+        ground.direction = cyclone::Vector3(0.0f, 1.0f, 0.0f);
+        ground.offset = 0.0f;
+
+        m_physics_world.RegisterPlane(ground);
     }
 
     void Game::Run()
@@ -39,8 +51,17 @@ namespace siege_lab
         m_camera_manager.Update(input, dt);
         m_launcher.Update(input, dt);
 
-        m_shot_controller.Update(
+        EntityId id = m_shot_controller.Update(
             input, m_launcher.GetShotSettings(), m_scene_objects);
+
+        RegisterEntity(id);
+
+        m_fixed_timestep.Update(
+            dt,
+            [this](float _dt)
+            {
+                m_physics_world.Step(_dt);
+            });
     }
 
     void Game::DrawEntities()
@@ -113,6 +134,12 @@ namespace siege_lab
 
     void Game::DrawHud() const
     {
+        DrawLauncherHud();
+        DrawGameHud();
+    }
+
+    void Game::DrawLauncherHud() const
+    {
         ShotSettings settings = m_launcher.GetShotSettings();
 
         DrawText(TextFormat("Yaw: %.1f", m_launcher.GetYaw()),
@@ -128,12 +155,27 @@ namespace siege_lab
             settings.projectile_kind == ProjectileKind::kStandard
             ? "Projectile: Standard" : "Projectile: Heavy",
             10, 115, 20, BLACK);
+    }
 
+    void Game::DrawGameHud() const
+    {
         DrawText(TextFormat("Ammo: %d", m_shot_controller.GetAmmo()),
             10, 140, 20, BLACK);
 
         DrawText(TextFormat("Entities: %d",
             static_cast<int>(m_scene_objects.GetCount())),
             10, 165, 20, BLACK);
+    }
+
+    void Game::RegisterEntity(EntityId _id)
+    {
+        GameEntity* entity = m_scene_objects.Get(_id);
+
+        if (entity == nullptr)
+        {
+            return;
+        }
+
+        entity->RegisterPhysics(m_physics_world, _id);
     }
 }

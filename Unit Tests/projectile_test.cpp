@@ -60,22 +60,22 @@ TEST(Projectile, ConfiguresGravity)
     EXPECT_NEAR(acceleration.z, 0.0f, 0.0001f);
 }
 
-TEST(Projectile, StandardProjectileHasCorrectProfile)
+TEST(Entities, GO03_ProjectileProfilesAreDistinct)
 {
-    siege_lab::StandardProjectile projectile;
+    siege_lab::StandardProjectile standard;
+    siege_lab::HeavyProjectile heavy;
 
-    EXPECT_NEAR(projectile.GetSphere().radius, 0.28f, 0.0001f);
-    EXPECT_NEAR(projectile.GetBody().getInverseMass(),
+    EXPECT_NEAR(standard.GetBody().getMass(),
         1.0f, 0.0001f);
-}
 
-TEST(Projectile, HeavyProjectileHasCorrectProfile)
-{
-    siege_lab::HeavyProjectile projectile;
+    EXPECT_NEAR(standard.GetSphere().radius,
+        0.28f, 0.0001f);
 
-    EXPECT_NEAR(projectile.GetSphere().radius, 0.36f, 0.0001f);
-    EXPECT_NEAR(projectile.GetBody().getInverseMass(),
-        0.5f, 0.0001f);
+    EXPECT_NEAR(heavy.GetBody().getMass(),
+        2.0f, 0.0001f);
+
+    EXPECT_NEAR(heavy.GetSphere().radius,
+        0.36f, 0.0001f);
 }
 
 TEST(Entities, ConcreteCollidersAreLinkedToOwnBodies)
@@ -189,12 +189,64 @@ TEST(Projectile, PR04_DoesNotCrossGround)
     world.RegisterPlane(ground);
 
     constexpr float kFixedDt = 1.0f / 60.0f;
+    unsigned contact_count = 0;
 
     for (int i = 0; i < 180; ++i)
     {
         world.Step(kFixedDt);
+
+        contact_count += world.GetContactCount();
+
         EXPECT_GE(body.getPosition().y, 0.0f);
     }
 
+    EXPECT_GE(contact_count, 1u);
     EXPECT_NEAR(body.getPosition().y, 0.5f, 0.1f);
+}
+
+TEST(Projectile, RegistersInPhysicsWorld)
+{
+    siege_lab::StandardProjectile projectile;
+    siege_lab::PhysicsWorld world;
+    siege_lab::EntityId id{ 0, 1 };
+
+    projectile.RegisterPhysics(world, id);
+
+    EXPECT_EQ(world.GetRegistrationCount(), 1u);
+}
+
+TEST(Projectile, MovesAfterPhysicsRegistration)
+{
+    siege_lab::StandardProjectile projectile;
+    siege_lab::PhysicsWorld world;
+
+    cyclone::RigidBody& body = projectile.GetBody();
+
+    body.setPosition(0.0f, 20.0f, 0.0f);
+    body.calculateDerivedData();
+    projectile.GetSphere().calculateInternals();
+
+    projectile.RegisterPhysics(world, { 0, 1 });
+
+    constexpr float kFixedDt = 1.0f / 60.0f;
+
+    for (int i = 0; i < 60; ++i)
+    {
+        world.Step(kFixedDt);
+    }
+
+    EXPECT_NEAR(body.getVelocity().y, -9.81f, 0.05f);
+    EXPECT_NEAR(body.getPosition().y, 15.01f, 0.1f);
+}
+
+TEST(Projectile, RegistersThroughGameEntity)
+{
+    siege_lab::StandardProjectile projectile;
+    siege_lab::PhysicsWorld world;
+
+    siege_lab::GameEntity* entity = &projectile;
+
+    entity->RegisterPhysics(world, { 0, 1 });
+
+    EXPECT_EQ(world.GetRegistrationCount(), 1u);
 }

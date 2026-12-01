@@ -1,5 +1,7 @@
 #include "standard_projectile.h"
 
+// Initializes the standard projectile and defines its color.
+
 namespace siege_lab
 {
     StandardProjectile::StandardProjectile()

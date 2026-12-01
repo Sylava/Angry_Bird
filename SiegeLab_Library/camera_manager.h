@@ -6,6 +6,8 @@
 #include "i_camera_controller.h"
 #include "input_snapshot.h"
 
+// Declares the manager responsible for the active camera controller.
+
 namespace siege_lab
 {
     class CameraManager

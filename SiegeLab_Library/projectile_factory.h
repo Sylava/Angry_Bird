@@ -6,6 +6,8 @@
 #include "shot_settings.h"
 #include "standard_projectile.h"
 
+// Creates the appropriate projectile type from the shot settings.
+
 namespace siege_lab
 {
     class ProjectileFactory

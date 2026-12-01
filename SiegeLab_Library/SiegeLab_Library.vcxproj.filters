@@ -43,5 +43,6 @@
     <ClInclude Include="trajectory_renderer.h" />
     <ClInclude Include="physics_world.h" />
     <ClInclude Include="physics_registration.h" />
+    <ClInclude Include="fixed_timestep.h" />
   </ItemGroup>
 </Project>

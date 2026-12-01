@@ -4,6 +4,8 @@
 #include "raylib.h"
 #include "input_snapshot.h"
 
+// Defines the common interface for camera controllers.
+
 namespace siege_lab
 {
     class ICameraController

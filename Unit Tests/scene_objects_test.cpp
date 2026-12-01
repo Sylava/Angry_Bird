@@ -3,6 +3,24 @@
 #include "scene_objects.h"
 #include "heavy_projectile.h"
 #include "standard_projectile.h"
+#include "physics_world.h"
+
+class TestDrawableEntity : public siege_lab::GameEntity
+{
+private:
+	int m_draw_count = 0;
+
+public:
+	void Draw() override
+	{
+		++m_draw_count;
+	}
+
+	int GetDrawCount() const
+	{
+		return m_draw_count;
+	}
+};
 
 class TestEntity : public siege_lab::GameEntity
 {
@@ -172,5 +190,25 @@ TEST(Entities, GO01_FactoryCreatesDerivedTypes)
 	ASSERT_NE(standard, nullptr);
 	ASSERT_NE(heavy, nullptr);
 
+	siege_lab::PhysicsWorld world;
+
+	standard->RegisterPhysics(world, standard_id);
+	heavy->RegisterPhysics(world, heavy_id);
+
+	EXPECT_EQ(world.GetRegistrationCount(), 2u);
+
 	EXPECT_NE(&standard->GetBody(), &heavy->GetBody());
 }
+
+TEST(Entities, GO02_VirtualDrawDispatchWithoutRTTI)
+{
+	TestDrawableEntity entity;
+
+	siege_lab::GameEntity& base = entity;
+
+	base.Draw();
+	base.Draw();
+
+	EXPECT_EQ(entity.GetDrawCount(), 2);
+}
+
