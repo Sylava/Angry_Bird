@@ -36,7 +36,10 @@ TEST(ShotController, CannotFireWithoutAmmo)
     siege_lab::InputSnapshot input{};
     input.fire_pressed = true;
 
-    controller.Update(input, launcher.GetShotSettings(), scene);
+    siege_lab::EntityId id = controller.Update(
+        input, launcher.GetShotSettings(), scene);
+
+    EXPECT_EQ(id.slot, -1);
 
     EXPECT_EQ(scene.GetCount(), 0u);
     EXPECT_EQ(controller.GetAmmo(), 0);
@@ -53,8 +56,14 @@ TEST(ShotController, FullPoolDoesNotConsumeAmmo)
     siege_lab::InputSnapshot input{};
     input.fire_pressed = true;
 
-    controller.Update(input, launcher.GetShotSettings(), scene);
-    controller.Update(input, launcher.GetShotSettings(), scene);
+    siege_lab::EntityId first = controller.Update(
+        input, launcher.GetShotSettings(), scene);
+
+    siege_lab::EntityId second = controller.Update(
+        input, launcher.GetShotSettings(), scene);
+
+    EXPECT_GE(first.slot, 0);
+    EXPECT_EQ(second.slot, -1);
 
     EXPECT_EQ(scene.GetCount(), 1u);
     EXPECT_EQ(controller.GetAmmo(), 4);
@@ -73,7 +82,11 @@ TEST(ShotController, NewPressCreatesAnotherProjectile)
     controller.Update(input, launcher.GetShotSettings(), scene);
 
     input.fire_pressed = false;
-    controller.Update(input, launcher.GetShotSettings(), scene);
+
+    siege_lab::EntityId id = controller.Update(
+        input, launcher.GetShotSettings(), scene);
+
+    EXPECT_EQ(id.slot, -1);
 
     input.fire_pressed = true;
     controller.Update(input, launcher.GetShotSettings(), scene);
