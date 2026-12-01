@@ -14,6 +14,20 @@ namespace
             ConfigurePhysics(_mass, _size);
         }
 
+        explicit TestBlock(bool _dirty_state)
+        {
+            if (_dirty_state)
+            {
+                GetBody().setPosition(5.0f, 4.0f, 3.0f);
+                GetBody().setVelocity(1.0f, 2.0f, 3.0f);
+                GetBody().setRotation(1.0f, 2.0f, 3.0f);
+                GetBody().setOrientation(0.0f, 1.0f, 0.0f, 0.0f);
+                GetBody().setCanSleep(false);
+            }
+
+            ConfigurePhysics(3.0f, { 1.0f, 3.0f, 1.0f });
+        }
+
         void Draw() override
         {
         }
@@ -79,4 +93,35 @@ TEST(Block, ConfiguresDamping)
 
     EXPECT_NEAR(block.GetBody().getAngularDamping(),
         0.85f, 0.0001f);
+}
+
+TEST(Block, InitializesBodyState)
+{
+    TestBlock block(true);
+
+    cyclone::RigidBody& body = block.GetBody();
+
+    EXPECT_NEAR(body.getPosition().magnitude(), 0.0f, 0.0001f);
+    EXPECT_NEAR(body.getVelocity().magnitude(), 0.0f, 0.0001f);
+    EXPECT_NEAR(body.getRotation().magnitude(), 0.0f, 0.0001f);
+}
+
+TEST(Block, InitializesOrientation)
+{
+    TestBlock block(true);
+
+    cyclone::Quaternion orientation =
+        block.GetBody().getOrientation();
+
+    EXPECT_NEAR(orientation.r, 1.0f, 0.0001f);
+    EXPECT_NEAR(orientation.i, 0.0f, 0.0001f);
+    EXPECT_NEAR(orientation.j, 0.0f, 0.0001f);
+    EXPECT_NEAR(orientation.k, 0.0f, 0.0001f);
+}
+
+TEST(Block, AllowsSleeping)
+{
+    TestBlock block(true);
+
+    EXPECT_TRUE(block.GetBody().getCanSleep());
 }
