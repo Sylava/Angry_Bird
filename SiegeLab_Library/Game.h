@@ -13,7 +13,6 @@
 #include "scene_objects.h"
 #include "shot_controller.h"
 #include "trajectory_predictor.h"
-#include "trajectory_renderer.h"
 #include "trajectory_settings_builder.h"
 
 
