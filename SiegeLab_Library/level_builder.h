@@ -5,6 +5,8 @@
 
 #include <cstddef>
 
+#include <raylib.h>
+
 #include "cube_block.h"
 #include "entity_id.h"
 #include "pillar_block.h"
@@ -20,6 +22,23 @@ namespace siege_lab
 
     class LevelBuilder
     {
+    private:
+        template<typename T, std::size_t Capacity>
+        EntityId CreateBlock(SceneObjects<Capacity>& _scene,
+            Vector3 _position)
+        {
+            EntityId id = _scene.template CreateEntity<T>();
+
+            T* block = static_cast<T*>(_scene.Get(id));
+
+            if (block != nullptr)
+            {
+                block->SetPosition(_position);
+            }
+
+            return id;
+        }
+
     public:
         template<std::size_t Capacity>
         LevelEntities BuildPillarCube(SceneObjects<Capacity>& _scene)
@@ -27,26 +46,10 @@ namespace siege_lab
             LevelEntities entities;
 
             entities.pillar_id =
-                _scene.template CreateEntity<PillarBlock>();
+                CreateBlock<PillarBlock>(_scene, { 0.0f, 1.5f, 0.0f });
 
             entities.cube_id =
-                _scene.template CreateEntity<CubeBlock>();
-
-            auto* pillar = static_cast<PillarBlock*>(
-                _scene.Get(entities.pillar_id));
-
-            auto* cube = static_cast<CubeBlock*>(
-                _scene.Get(entities.cube_id));
-
-            if (pillar != nullptr)
-            {
-                pillar->SetPosition({ 0.0f, 1.5f, 0.0f });
-            }
-
-            if (cube != nullptr)
-            {
-                cube->SetPosition({ 0.0f, 3.5f, 0.0f });
-            }
+                CreateBlock<CubeBlock>(_scene, { 0.0f, 3.5f, 0.0f });
 
             return entities;
         }
