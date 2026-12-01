@@ -32,6 +32,8 @@ namespace siege_lab
         void RegisterPhysics(PhysicsWorld& _world, EntityId _id) override;
 
         void Draw() override;
+
+        void SetPosition(Vector3 _position);
     };
 }
 

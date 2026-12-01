@@ -100,4 +100,8 @@ namespace siege_lab
         rlPopMatrix();
     }
 
+    void Block::SetPosition(Vector3 _position)
+    {
+    }
+
 }

@@ -144,3 +144,29 @@ TEST(Block, RegistersInPhysicsWorld)
 
     EXPECT_EQ(world.GetRegistrationCount(), 1u);
 }
+
+TEST(Block, SetsBodyPosition)
+{
+    TestBlock block(3.0f, { 1.0f, 3.0f, 1.0f });
+
+    block.SetPosition({ 0.0f, 1.5f, 0.0f });
+
+    cyclone::Vector3 position = block.GetBody().getPosition();
+
+    EXPECT_NEAR(position.x, 0.0f, 0.0001f);
+    EXPECT_NEAR(position.y, 1.5f, 0.0001f);
+    EXPECT_NEAR(position.z, 0.0f, 0.0001f);
+}
+
+TEST(Block, UpdatesColliderPosition)
+{
+    TestBlock block(3.0f, { 1.0f, 3.0f, 1.0f });
+
+    block.SetPosition({ 0.0f, 1.5f, 0.0f });
+
+    cyclone::Vector3 position = block.GetBox().getAxis(3);
+
+    EXPECT_NEAR(position.x, 0.0f, 0.0001f);
+    EXPECT_NEAR(position.y, 1.5f, 0.0001f);
+    EXPECT_NEAR(position.z, 0.0f, 0.0001f);
+}
