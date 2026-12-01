@@ -3,6 +3,9 @@
 #include "block.h"
 #include "entity_id.h"
 #include "physics_world.h"
+#include "pillar_block.h"
+#include "trajectory_obstacle.h"
+
 
 namespace
 {
@@ -169,4 +172,21 @@ TEST(Block, UpdatesColliderPosition)
     EXPECT_NEAR(position.x, 0.0f, 0.0001f);
     EXPECT_NEAR(position.y, 1.5f, 0.0001f);
     EXPECT_NEAR(position.z, 0.0f, 0.0001f);
+}
+
+TEST(Block, CreatesTrajectoryObstacle)
+{
+    siege_lab::PillarBlock pillar;
+    pillar.SetPosition({ 2.0f, 1.5f, 3.0f });
+
+    siege_lab::TrajectoryObstacle obstacle =
+        pillar.GetTrajectoryObstacle();
+
+    EXPECT_NEAR(obstacle.position.x, 2.0f, 0.0001f);
+    EXPECT_NEAR(obstacle.position.y, 1.5f, 0.0001f);
+    EXPECT_NEAR(obstacle.position.z, 3.0f, 0.0001f);
+
+    EXPECT_NEAR(obstacle.half_size.x, 0.5f, 0.0001f);
+    EXPECT_NEAR(obstacle.half_size.y, 1.5f, 0.0001f);
+    EXPECT_NEAR(obstacle.half_size.z, 0.5f, 0.0001f);
 }

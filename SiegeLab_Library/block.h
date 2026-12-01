@@ -9,6 +9,7 @@
 
 #include "entity_id.h"
 #include "physics_world.h"
+#include "trajectory_obstacle.h"
 
 namespace siege_lab
 {
@@ -34,6 +35,8 @@ namespace siege_lab
         void Draw() override;
 
         void SetPosition(Vector3 _position);
+
+        TrajectoryObstacle GetTrajectoryObstacle();
     };
 }
 

@@ -110,4 +110,9 @@ namespace siege_lab
         m_box.calculateInternals();
     }
 
+    TrajectoryObstacle Block::GetTrajectoryObstacle()
+    {
+        return TrajectoryObstacle();
+    }
+
 }
