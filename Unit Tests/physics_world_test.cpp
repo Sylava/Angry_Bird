@@ -138,6 +138,18 @@ namespace siege_lab
             body.getPosition().x, 1.0f, 0.01f);
     }
 
+    void MakeBodyFixed(cyclone::RigidBody& _body)
+    {
+        cyclone::Matrix3 inverse_inertia;
+        inverse_inertia.setDiagonal(0.0f, 0.0f, 0.0f);
+
+        _body.setInverseMass(0.0f);
+        _body.setInverseInertiaTensor(inverse_inertia);
+        _body.setAcceleration(0.0f, 0.0f, 0.0f);
+        _body.calculateDerivedData();
+    }
+
+
 
 
     ////////////////// TESTS ////////////////////////
@@ -401,4 +413,29 @@ namespace siege_lab
 
         EXPECT_EQ(world.GetRegistrationCount(), 1u);
     }
+
+    TEST(PhysicsWorld, DoesNotIntegrateFixedBody)
+    {
+        StandardProjectile projectile;
+        InitializeFallingProjectile(projectile);
+
+        cyclone::RigidBody& body = projectile.GetBody();
+        body.setInverseMass(0.0f);
+
+        const cyclone::Vector3 initial_position = body.getPosition();
+
+        PhysicsWorld world;
+        world.RegisterSphere(
+            { 0, 1 }, body, projectile.GetSphere());
+
+        constexpr float kFixedDt = 1.0f / 60.0f;
+
+        for (int i = 0; i < 60; ++i)
+        {
+            world.Step(kFixedDt);
+        }
+
+        ExpectSameVector(body.getPosition(), initial_position);
+    }
+
 }  // namespace siege_lab
