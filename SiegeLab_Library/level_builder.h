@@ -41,6 +41,19 @@ namespace siege_lab
             return id;
         }
 
+        template<std::size_t Capacity>
+        void RegisterEntity(SceneObjects<Capacity>& _scene,
+            PhysicsWorld& _world,
+            EntityId _id)
+        {
+            GameEntity* entity = _scene.Get(_id);
+
+            if (entity != nullptr)
+            {
+                entity->RegisterPhysics(_world, _id);
+            }
+        }
+
     public:
         template<std::size_t Capacity>
         LevelEntities BuildPillarCube(SceneObjects<Capacity>& _scene)
@@ -67,18 +80,8 @@ namespace siege_lab
         {
             LevelEntities entities = BuildPillarCube(_scene);
 
-            GameEntity* pillar = _scene.Get(entities.pillar_id);
-            GameEntity* cube = _scene.Get(entities.cube_id);
-
-            if (pillar != nullptr)
-            {
-                pillar->RegisterPhysics(_world, entities.pillar_id);
-            }
-
-            if (cube != nullptr)
-            {
-                cube->RegisterPhysics(_world, entities.cube_id);
-            }
+            RegisterEntity(_scene, _world, entities.pillar_id);
+            RegisterEntity(_scene, _world, entities.cube_id);
 
             return entities;
         }
