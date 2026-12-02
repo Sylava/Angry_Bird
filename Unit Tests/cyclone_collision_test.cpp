@@ -3,11 +3,22 @@
 #include "gtest/gtest.h"
 #include "cyclone/body.h"
 #include "cyclone/collide_fine.h"
+#include "cyclone/contacts.h"
 
 namespace siege_lab
 {
 
     ////////////////    FUNCTIONS    ////////////////
+
+
+    class TestContact : public cyclone::Contact
+    {
+    public:
+        void Prepare(float _dt)
+        {
+            calculateInternals(_dt);
+        }
+    };
 
     void InitializeSubmergedBox(
         cyclone::RigidBody& _body,
@@ -66,5 +77,25 @@ namespace siege_lab
         EXPECT_EQ(cyclone::CollisionDetector::boxAndHalfSpace(
             box, ground, &data), 0u);
         ExpectFullContactBuffer(data, contacts);
+    }
+
+    TEST(CycloneCollision, ClosingSpeedForApproachingBody)
+    {
+        cyclone::RigidBody body{};
+        body.setPosition(0.0f, 0.5f, 0.0f);
+        body.setVelocity(0.0f, -5.0f, 0.0f);
+        body.setRotation(0.0f, 0.0f, 0.0f);
+        body.setAcceleration(0.0f, 0.0f, 0.0f);
+        body.calculateDerivedData();
+
+        TestContact contact{};
+        contact.setBodyData(&body, nullptr, 0.5f, 0.0f);
+        contact.contactPoint = cyclone::Vector3(0.0f, 0.0f, 0.0f);
+        contact.contactNormal = cyclone::Vector3(0.0f, 1.0f, 0.0f);
+        contact.penetration = 0.0f;
+
+        contact.Prepare(1.0f / 60.0f);
+
+        EXPECT_FLOAT_EQ(contact.getClosingSpeed(), 5.0f);
     }
 }
