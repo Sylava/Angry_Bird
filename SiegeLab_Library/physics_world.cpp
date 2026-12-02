@@ -84,15 +84,7 @@ namespace siege_lab
                 return;
             }
 
-            if (m_collision_data.contactsLeft < kMaxBoxPlaneContacts)
-            {
-                DetectLimitedBoxPlaneContacts(box, plane);
-            }
-            else
-            {
-                cyclone::CollisionDetector::boxAndHalfSpace(
-                    box, plane, &m_collision_data);
-            }
+            DetectBoxPlaneContacts(box, plane);
         }
     }
 
@@ -328,17 +320,27 @@ namespace siege_lab
         const unsigned count =
             cyclone::CollisionDetector::boxAndHalfSpace(
                 _box, _plane, &data);
-
         const unsigned available =
             static_cast<unsigned>(m_collision_data.contactsLeft);
         const unsigned copied = std::min(count, available);
 
         std::copy_n(contacts.data(), copied, m_collision_data.contacts);
         m_collision_data.addContacts(copied);
+        m_detection_complete = m_detection_complete && copied == count;
+    }
 
-        if (copied < count)
+    void PhysicsWorld::DetectBoxPlaneContacts(
+        const cyclone::CollisionBox& _box,
+        const cyclone::CollisionPlane& _plane)
+    {
+        if (m_collision_data.contactsLeft < kMaxBoxPlaneContacts)
         {
-            m_detection_complete = false;
+            DetectLimitedBoxPlaneContacts(_box, _plane);
+        }
+        else
+        {
+            cyclone::CollisionDetector::boxAndHalfSpace(
+                _box, _plane, &m_collision_data);
         }
     }
 }  // namespace siege_lab

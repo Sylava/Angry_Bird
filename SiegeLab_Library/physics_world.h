@@ -41,6 +41,9 @@ namespace siege_lab
         void ResetContactData();
         void DetectPlaneContacts();
         void DetectObjectContacts();
+        void DetectBoxPlaneContacts(
+            const cyclone::CollisionBox& _box,
+            const cyclone::CollisionPlane& _plane);
 
 
         void DetectObjectPair(
