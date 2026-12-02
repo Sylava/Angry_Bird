@@ -42,5 +42,6 @@
     <ClInclude Include="physics_world.h" />
     <ClInclude Include="physics_registration.h" />
     <ClInclude Include="fixed_timestep.h" />
+    <ClInclude Include="contact_snapshot.h" />
   </ItemGroup>
 </Project>

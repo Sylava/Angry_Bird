@@ -11,6 +11,7 @@
 #include "entity_id.h"
 #include "physics_registration.h"
 #include "cyclone/contacts.h"
+#include "contact_snapshot.h"
 
 namespace siege_lab
 {
@@ -26,6 +27,7 @@ namespace siege_lab
         std::array<cyclone::Contact, kMaxContacts> m_contacts{};
         cyclone::CollisionData m_collision_data{};
         cyclone::ContactResolver m_resolver{ kSolverIterations };
+        std::vector<ContactSnapshot> m_contact_snapshots;
 
         bool m_detection_complete = true;
 
@@ -45,6 +47,12 @@ namespace siege_lab
             const cyclone::CollisionBox& _box,
             const cyclone::CollisionPlane& _plane);
 
+        EntityId FindEntityId(
+            const cyclone::RigidBody* _body) const;
+
+        void CaptureContactSnapshots(
+            const cyclone::Contact* _contacts,
+            unsigned _count);
 
         void DetectObjectPair(
             const PhysicsRegistration& _first,
@@ -70,6 +78,7 @@ namespace siege_lab
 
 
     public:
+        const std::vector<ContactSnapshot>& GetContactSnapshots() const;
         void RegisterSphere(
             EntityId _id,
             cyclone::RigidBody& _body,

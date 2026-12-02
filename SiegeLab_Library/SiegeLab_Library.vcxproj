@@ -153,6 +153,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="camera_manager.h" />
+    <ClInclude Include="contact_snapshot.h" />
     <ClInclude Include="entity_id.h" />
     <ClInclude Include="fixed_timestep.h" />
     <ClInclude Include="framework.h" />

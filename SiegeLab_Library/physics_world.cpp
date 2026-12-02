@@ -212,7 +212,11 @@ namespace siege_lab
         m_resolver.resolveContacts(
             m_contacts.data(),
             m_collision_data.contactCount,
-            _dt);
+            _dt,
+            [this](const cyclone::Contact* _contacts, unsigned _count)
+            {
+                CaptureContactSnapshots(_contacts, _count);
+            });
     }
 
     void PhysicsWorld::RefreshColliders()
@@ -262,6 +266,7 @@ namespace siege_lab
 
     void PhysicsWorld::ResetContactData()
     {
+        m_contact_snapshots.clear();
         m_detection_complete = true;
 
         m_collision_data.contactArray = m_contacts.data();
@@ -341,6 +346,49 @@ namespace siege_lab
         {
             cyclone::CollisionDetector::boxAndHalfSpace(
                 _box, _plane, &m_collision_data);
+        }
+    }
+
+    const std::vector<ContactSnapshot>& PhysicsWorld::GetContactSnapshots() const
+    {
+        return m_contact_snapshots;
+    }
+
+    EntityId PhysicsWorld::FindEntityId(
+        const cyclone::RigidBody* _body) const
+    {
+        if (_body == nullptr)
+        {
+            return kWorldGround;
+        }
+
+        for (const PhysicsRegistration& registration : m_registrations)
+        {
+            if (registration.body == _body)
+            {
+                return registration.id;
+            }
+        }
+
+        return {};
+    }
+
+    void PhysicsWorld::CaptureContactSnapshots(
+        const cyclone::Contact* _contacts,
+        unsigned _count)
+    {
+        for (unsigned i = 0; i < _count; ++i)
+        {
+            const cyclone::Contact& contact = _contacts[i];
+
+            ContactSnapshot snapshot{};
+            snapshot.first = FindEntityId(contact.body[0]);
+            snapshot.second = FindEntityId(contact.body[1]);
+            snapshot.point = contact.contactPoint;
+            snapshot.normal = contact.contactNormal;
+            snapshot.closing_speed = contact.getClosingSpeed();
+
+            m_contact_snapshots.push_back(snapshot);
         }
     }
 }  // namespace siege_lab
