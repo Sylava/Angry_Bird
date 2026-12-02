@@ -13,6 +13,7 @@
     <ClCompile Include="standard_projectile.cpp" />
     <ClCompile Include="trajectory_settings_builder.cpp" />
     <ClCompile Include="physics_world.cpp" />
+    <ClCompile Include="collision_event_generator.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="camera_manager.h" />
@@ -43,5 +44,8 @@
     <ClInclude Include="physics_registration.h" />
     <ClInclude Include="fixed_timestep.h" />
     <ClInclude Include="contact_snapshot.h" />
+    <ClInclude Include="collision_event.h" />
+    <ClInclude Include="collision_event_generator.h" />
+    <ClInclude Include="collision_pair_state.h" />
   </ItemGroup>
 </Project>
