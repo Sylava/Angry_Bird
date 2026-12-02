@@ -27,6 +27,13 @@ void Contact::setBodyData(RigidBody* one, RigidBody *two,
     Contact::restitution = restitution;
 }
 
+real Contact::getClosingSpeed() const
+{
+    return contactVelocity.x < (real)0
+        ? -contactVelocity.x
+        : (real)0;
+}
+
 void Contact::matchAwakeState()
 {
     // Collisions with the world never cause a body to wake up.

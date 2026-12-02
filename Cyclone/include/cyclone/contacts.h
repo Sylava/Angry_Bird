@@ -107,6 +107,12 @@ namespace cyclone {
         void setBodyData(RigidBody* one, RigidBody *two,
                          real friction, real restitution);
 
+        /**
+         * Returns the non-negative normal closing speed.
+         * The contact must have been prepared before calling this method.
+         */
+        real getClosingSpeed() const;
+
     protected:
 
         /**
@@ -136,6 +142,7 @@ namespace cyclone {
         Vector3 relativeContactPosition[2];
 
     protected:
+
         /**
          * Calculates internal data from state data. This is called before
          * the resolution algorithm tries to do any resolution. It should

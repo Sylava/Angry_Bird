@@ -45,6 +45,35 @@ namespace siege_lab
         EXPECT_FLOAT_EQ(_contacts[5].penetration, 456.0f);
     }
 
+    void InitializeContactBody(
+        cyclone::RigidBody& _body,
+        const cyclone::Vector3& _position,
+        const cyclone::Vector3& _velocity,
+        const cyclone::Vector3& _rotation)
+    {
+        _body.setPosition(_position);
+        _body.setOrientation(1.0f, 0.0f, 0.0f, 0.0f);
+        _body.setVelocity(_velocity);
+        _body.setRotation(_rotation);
+        _body.setAcceleration(0.0f, 0.0f, 0.0f);
+        _body.setAwake(true);
+        _body.calculateDerivedData();
+    }
+
+    void PrepareContact(
+        TestContact& _contact,
+        cyclone::RigidBody& _first,
+        cyclone::RigidBody* _second,
+        const cyclone::Vector3& _point,
+        const cyclone::Vector3& _normal)
+    {
+        _contact.setBodyData(&_first, _second, 0.5f, 0.0f);
+        _contact.contactPoint = _point;
+        _contact.contactNormal = _normal;
+        _contact.penetration = 0.0f;
+        _contact.Prepare(1.0f / 60.0f);
+    }
+
 
 
 
@@ -82,19 +111,85 @@ namespace siege_lab
     TEST(CycloneCollision, ClosingSpeedForApproachingBody)
     {
         cyclone::RigidBody body{};
-        body.setPosition(0.0f, 0.5f, 0.0f);
-        body.setVelocity(0.0f, -5.0f, 0.0f);
-        body.setRotation(0.0f, 0.0f, 0.0f);
-        body.setAcceleration(0.0f, 0.0f, 0.0f);
-        body.calculateDerivedData();
+        InitializeContactBody(body,
+            { 0.0f, 0.5f, 0.0f },
+            { 0.0f, -5.0f, 0.0f },
+            { 0.0f, 0.0f, 0.0f });
 
         TestContact contact{};
-        contact.setBodyData(&body, nullptr, 0.5f, 0.0f);
-        contact.contactPoint = cyclone::Vector3(0.0f, 0.0f, 0.0f);
-        contact.contactNormal = cyclone::Vector3(0.0f, 1.0f, 0.0f);
-        contact.penetration = 0.0f;
+        PrepareContact(contact, body, nullptr,
+            { 0.0f, 0.0f, 0.0f },
+            { 0.0f, 1.0f, 0.0f });
 
-        contact.Prepare(1.0f / 60.0f);
+        EXPECT_FLOAT_EQ(contact.getClosingSpeed(), 5.0f);
+    }
+
+    TEST(CycloneCollision, ClosingSpeedForStationaryBody)
+    {
+        cyclone::RigidBody body{};
+        InitializeContactBody(body,
+            { 0.0f, 0.5f, 0.0f },
+            { 0.0f, 0.0f, 0.0f },
+            { 0.0f, 0.0f, 0.0f });
+
+        TestContact contact{};
+        PrepareContact(contact, body, nullptr,
+            { 0.0f, 0.0f, 0.0f },
+            { 0.0f, 1.0f, 0.0f });
+
+        EXPECT_FLOAT_EQ(contact.getClosingSpeed(), 0.0f);
+    }
+
+    TEST(CycloneCollision, ClosingSpeedForSeparatingBody)
+    {
+        cyclone::RigidBody body{};
+        InitializeContactBody(body,
+            { 0.0f, 0.5f, 0.0f },
+            { 0.0f, 5.0f, 0.0f },
+            { 0.0f, 0.0f, 0.0f });
+
+        TestContact contact{};
+        PrepareContact(contact, body, nullptr,
+            { 0.0f, 0.0f, 0.0f },
+            { 0.0f, 1.0f, 0.0f });
+
+        EXPECT_FLOAT_EQ(contact.getClosingSpeed(), 0.0f);
+    }
+
+    TEST(CycloneCollision, ClosingSpeedIncludesRotation)
+    {
+        cyclone::RigidBody body{};
+        InitializeContactBody(body,
+            { 0.0f, 0.5f, 0.0f },
+            { 0.0f, 0.0f, 0.0f },
+            { 0.0f, 0.0f, -4.0f });
+
+        TestContact contact{};
+        PrepareContact(contact, body, nullptr,
+            { 0.5f, 0.0f, 0.0f },
+            { 0.0f, 1.0f, 0.0f });
+
+        EXPECT_FLOAT_EQ(contact.getClosingSpeed(), 2.0f);
+    }
+
+    TEST(CycloneCollision, ClosingSpeedBetweenTwoBodies)
+    {
+        cyclone::RigidBody first{};
+        InitializeContactBody(first,
+            { -0.5f, 0.0f, 0.0f },
+            { 3.0f, 0.0f, 0.0f },
+            { 0.0f, 0.0f, 0.0f });
+
+        cyclone::RigidBody second{};
+        InitializeContactBody(second,
+            { 0.5f, 0.0f, 0.0f },
+            { -2.0f, 0.0f, 0.0f },
+            { 0.0f, 0.0f, 0.0f });
+
+        TestContact contact{};
+        PrepareContact(contact, first, &second,
+            { 0.0f, 0.0f, 0.0f },
+            { -1.0f, 0.0f, 0.0f });
 
         EXPECT_FLOAT_EQ(contact.getClosingSpeed(), 5.0f);
     }
