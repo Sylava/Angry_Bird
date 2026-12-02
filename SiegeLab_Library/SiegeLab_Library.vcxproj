@@ -154,6 +154,12 @@
   <ItemGroup>
     <ClInclude Include="block.h" />
     <ClInclude Include="camera_manager.h" />
+    <ClInclude Include="collision_event.h" />
+    <ClInclude Include="collision_event_dispatcher.h" />
+    <ClInclude Include="collision_event_generator.h" />
+    <ClInclude Include="collision_listener.h" />
+    <ClInclude Include="collision_pair_state.h" />
+    <ClInclude Include="contact_snapshot.h" />
     <ClInclude Include="cube_block.h" />
     <ClInclude Include="entity_id.h" />
     <ClInclude Include="fixed_timestep.h" />
@@ -171,6 +177,7 @@
     <ClInclude Include="pch.h" />
     <ClInclude Include="physics_registration.h" />
     <ClInclude Include="physics_world.h" />
+    <ClInclude Include="pillar_block.h" />
     <ClInclude Include="projectile.h" />
     <ClInclude Include="projectile_factory.h" />
     <ClInclude Include="scene_objects.h" />
@@ -186,6 +193,8 @@
   <ItemGroup>
     <ClCompile Include="block.cpp" />
     <ClCompile Include="camera_manager.cpp" />
+    <ClCompile Include="collision_event_dispatcher.cpp" />
+    <ClCompile Include="collision_event_generator.cpp" />
     <ClCompile Include="cube_block.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="heavy_projectile.cpp" />
@@ -200,7 +209,6 @@
     </ClCompile>
     <ClCompile Include="physics_world.cpp" />
     <ClCompile Include="pillar_block.cpp" />
-    <ClCompile Include="pillar_block.h" />
     <ClCompile Include="trajectory_predictor.cpp" />
     <ClCompile Include="projectile.cpp" />
     <ClCompile Include="standard_projectile.cpp" />

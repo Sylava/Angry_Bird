@@ -25,6 +25,7 @@
  */
 #ifndef CYCLONE_CONTACTS_H
 #define CYCLONE_CONTACTS_H
+#include <functional>
 
 #include "body.h"
 
@@ -107,6 +108,12 @@ namespace cyclone {
         void setBodyData(RigidBody* one, RigidBody *two,
                          real friction, real restitution);
 
+        /**
+         * Returns the non-negative normal closing speed.
+         * The contact must have been prepared before calling this method.
+         */
+        real getClosingSpeed() const;
+
     protected:
 
         /**
@@ -136,6 +143,7 @@ namespace cyclone {
         Vector3 relativeContactPosition[2];
 
     protected:
+
         /**
          * Calculates internal data from state data. This is called before
          * the resolution algorithm tries to do any resolution. It should
@@ -393,6 +401,13 @@ namespace cyclone {
         void resolveContacts(Contact *contactArray,
             unsigned numContacts,
             real duration);
+
+        using ContactObserver = std::function<void(const Contact*, unsigned)>;
+
+        void resolveContacts(Contact* contactArray,
+            unsigned numContacts,
+            real duration,
+            const ContactObserver& observer);
 
     protected:
         /**
