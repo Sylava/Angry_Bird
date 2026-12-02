@@ -8,12 +8,14 @@ namespace siege_lab
 {
     void PhysicsWorld::UnregisterObject(EntityId _id)
     {
-        std::erase_if(
-            m_registrations,
+        m_collision_event_generator.RemoveEntity(_id);
+        RemoveEntityCollisionData(_id);
+
+        std::erase_if(m_registrations,
             [_id](const PhysicsRegistration& _registration)
             {
-                return _registration.id.slot == _id.slot &&
-                    _registration.id.generation == _id.generation;
+                return _registration.id.slot == _id.slot
+                    && _registration.id.generation == _id.generation;
             });
     }
 
@@ -24,6 +26,7 @@ namespace siege_lab
 
     void PhysicsWorld::Step(float _dt)
     {
+        ++m_step_index;
         for (const PhysicsRegistration& registration : m_registrations)
         {
             if (registration.body->getInverseMass() > 0.0f)
@@ -36,6 +39,8 @@ namespace siege_lab
         DetectContacts();
         ResolveContacts(_dt);
         RefreshColliders();
+        GenerateCollisionEvents();
+        PublishCollisionEvents();
     }
 
     void PhysicsWorld::RegisterPlane(
@@ -304,9 +309,12 @@ namespace siege_lab
 
     void PhysicsWorld::Reset()
     {
+        ResetCollisionHistory();
+        m_collision_event_dispatcher.Reset();
+        m_step_index = 0;
+
         m_registrations.clear();
         m_planes.clear();
-
         ResetContactData();
     }
 
@@ -390,5 +398,64 @@ namespace siege_lab
 
             m_contact_snapshots.push_back(snapshot);
         }
+    }
+
+    void PhysicsWorld::GenerateCollisionEvents()
+    {
+        m_collision_events = m_collision_event_generator.Generate(
+            m_contact_snapshots,
+            m_step_index,
+            m_detection_complete);
+    }
+
+    const std::vector<CollisionEvent>&
+        PhysicsWorld::GetCollisionEvents() const
+    {
+        return m_collision_events;
+    }
+
+    CollisionEventDispatcher&
+        PhysicsWorld::GetCollisionEventDispatcher()
+    {
+        return m_collision_event_dispatcher;
+    }
+
+    void PhysicsWorld::PublishCollisionEvents()
+    {
+        const auto events = m_collision_events;
+
+        for (const CollisionEvent& event : events)
+        {
+            m_collision_event_dispatcher.Publish(event);
+        }
+    }
+
+    void PhysicsWorld::ResetCollisionHistory()
+    {
+        m_collision_event_generator.Reset();
+        m_collision_events.clear();
+    }
+
+    void PhysicsWorld::RemoveEntityCollisionData(EntityId _id)
+    {
+        const auto matches = [_id](EntityId _candidate)
+            {
+                return _candidate.slot == _id.slot
+                    && _candidate.generation == _id.generation;
+            };
+
+        std::erase_if(m_contact_snapshots,
+            [&matches](const ContactSnapshot& _snapshot)
+            {
+                return matches(_snapshot.first)
+                    || matches(_snapshot.second);
+            });
+
+        std::erase_if(m_collision_events,
+            [&matches](const CollisionEvent& _event)
+            {
+                return matches(_event.first)
+                    || matches(_event.second);
+            });
     }
 }  // namespace siege_lab

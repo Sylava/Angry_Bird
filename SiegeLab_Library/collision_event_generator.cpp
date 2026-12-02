@@ -8,7 +8,7 @@ namespace siege_lab
     std::vector<CollisionEvent> CollisionEventGenerator::Generate(
         const std::vector<ContactSnapshot>& _snapshots,
         std::uint64_t _step_index,
-        bool /*_detection_complete*/)
+        bool _detection_complete)
     {
         std::vector<CollisionEvent> events;
 
@@ -17,6 +17,11 @@ namespace siege_lab
         for (const ContactSnapshot& snapshot : aggregated)
         {
             ProcessContact(snapshot, _step_index, events);
+        }
+
+        if (_detection_complete)
+        {
+            ProcessMissingPairs(aggregated, _step_index, events);
         }
 
         return events;
@@ -187,5 +192,77 @@ namespace siege_lab
         }
 
         return snapshot;
+    }
+
+    void CollisionEventGenerator::Reset()
+    {
+        m_pairs.clear();
+    }
+
+    void CollisionEventGenerator::ProcessMissingPair(
+        CollisionPairState& _state,
+        std::uint64_t _step_index,
+        std::vector<CollisionEvent>& _events)
+    {
+        _state.quiet_frames = 0;
+
+        if (_state.armed)
+        {
+            return;
+        }
+
+        ++_state.missing_frames;
+
+        if (_state.missing_frames >= kMissingFramesToExit)
+        {
+            _state.armed = true;
+            _state.missing_frames = 0;
+
+            _events.push_back(MakeEvent(
+                _state.snapshot,
+                CollisionEventType::kExit,
+                _step_index));
+        }
+    }
+
+    void CollisionEventGenerator::ProcessMissingPairs(
+        const std::vector<ContactSnapshot>& _snapshots,
+        std::uint64_t _step_index,
+        std::vector<CollisionEvent>& _events)
+    {
+        for (CollisionPairState& state : m_pairs)
+        {
+            const auto existing = std::find_if(
+                _snapshots.begin(), _snapshots.end(),
+                [&state](const ContactSnapshot& _snapshot)
+                {
+                    return SamePair(state.snapshot, _snapshot);
+                });
+
+            if (existing == _snapshots.end())
+            {
+                ProcessMissingPair(state, _step_index, _events);
+            }
+        }
+    }
+
+    void CollisionEventGenerator::RemoveEntity(EntityId _id)
+    {
+        std::erase_if(m_pairs,
+            [_id](const CollisionPairState& _state)
+            {
+                return SameEntity(_state.snapshot.first, _id)
+                    || SameEntity(_state.snapshot.second, _id);
+            });
+    }
+
+    std::size_t CollisionEventGenerator::GetActivePairCount() const
+    {
+        return static_cast<std::size_t>(std::count_if(
+            m_pairs.begin(), m_pairs.end(),
+            [](const CollisionPairState& _state)
+            {
+                return !_state.armed;
+            }));
     }
 }

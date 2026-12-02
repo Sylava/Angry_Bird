@@ -14,6 +14,7 @@
     <ClCompile Include="trajectory_settings_builder.cpp" />
     <ClCompile Include="physics_world.cpp" />
     <ClCompile Include="collision_event_generator.cpp" />
+    <ClCompile Include="collision_event_dispatcher.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="camera_manager.h" />
@@ -47,5 +48,7 @@
     <ClInclude Include="collision_event.h" />
     <ClInclude Include="collision_event_generator.h" />
     <ClInclude Include="collision_pair_state.h" />
+    <ClInclude Include="collision_listener.h" />
+    <ClInclude Include="collision_event_dispatcher.h" />
   </ItemGroup>
 </Project>

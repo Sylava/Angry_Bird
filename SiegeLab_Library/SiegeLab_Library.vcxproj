@@ -154,7 +154,9 @@
   <ItemGroup>
     <ClInclude Include="camera_manager.h" />
     <ClInclude Include="collision_event.h" />
+    <ClInclude Include="collision_event_dispatcher.h" />
     <ClInclude Include="collision_event_generator.h" />
+    <ClInclude Include="collision_listener.h" />
     <ClInclude Include="collision_pair_state.h" />
     <ClInclude Include="contact_snapshot.h" />
     <ClInclude Include="entity_id.h" />
@@ -186,6 +188,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="camera_manager.cpp" />
+    <ClCompile Include="collision_event_dispatcher.cpp" />
     <ClCompile Include="collision_event_generator.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="heavy_projectile.cpp" />

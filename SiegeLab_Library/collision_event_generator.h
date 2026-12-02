@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <vector>
+#include <cstddef>
 
 #include "collision_event.h"
 #include "contact_snapshot.h"
@@ -17,8 +18,19 @@ namespace siege_lab
         static constexpr float kEnterThreshold = 1.0f;
         static constexpr float kQuietThreshold = 0.2f;
         static constexpr int kQuietFramesToExit = 3;
+        static constexpr int kMissingFramesToExit = 2;
 
         std::vector<CollisionPairState> m_pairs;
+
+        void ProcessMissingPairs(
+            const std::vector<ContactSnapshot>& _snapshots,
+            std::uint64_t _step_index,
+            std::vector<CollisionEvent>& _events);
+
+        void ProcessMissingPair(
+            CollisionPairState& _state,
+            std::uint64_t _step_index,
+            std::vector<CollisionEvent>& _events);
 
         static bool SameEntity(EntityId _first, EntityId _second);
 
@@ -54,10 +66,14 @@ namespace siege_lab
             std::vector<CollisionEvent>& _events);
 
     public:
+        std::size_t GetActivePairCount() const;
+        void RemoveEntity(EntityId _id);
+
         std::vector<CollisionEvent> Generate(
             const std::vector<ContactSnapshot>& _snapshots,
             std::uint64_t _step_index,
             bool _detection_complete);
+        void Reset();
     };
 }
 
