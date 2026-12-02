@@ -74,6 +74,37 @@ namespace siege_lab
         _contact.Prepare(1.0f / 60.0f);
     }
 
+    void InitializeResolverBody(
+        cyclone::RigidBody& _body,
+        float _x = 0.0f,
+        float _speed = 5.0f)
+    {
+        InitializeContactBody(_body,
+            { _x, 0.5f, 0.0f },
+            { 0.0f, -_speed, 0.0f },
+            { 0.0f, 0.0f, 0.0f });
+
+        _body.setMass(1.0f);
+
+        cyclone::Matrix3 inertia{};
+        inertia.setDiagonal(1.0f, 1.0f, 1.0f);
+        _body.setInertiaTensor(inertia);
+
+        _body.setCanSleep(false);
+        _body.calculateDerivedData();
+    }
+
+    void InitializeResolverContact(
+        cyclone::Contact& _contact,
+        cyclone::RigidBody& _body)
+    {
+        _contact.setBodyData(&_body, nullptr, 0.0f, 0.0f);
+        _contact.contactPoint = _body.getPosition();
+        _contact.contactPoint.y = 0.0f;
+        _contact.contactNormal = { 0.0f, 1.0f, 0.0f };
+        _contact.penetration = 0.0f;
+    }
+
 
 
 
@@ -192,5 +223,89 @@ namespace siege_lab
             { -1.0f, 0.0f, 0.0f });
 
         EXPECT_FLOAT_EQ(contact.getClosingSpeed(), 5.0f);
+    }
+
+    TEST(CycloneCollision, ObserverReceivesPreSolveClosingSpeed)
+    {
+        cyclone::RigidBody body{};
+        InitializeResolverBody(body);
+
+        cyclone::Contact contact{};
+        contact.setBodyData(&body, nullptr, 0.0f, 0.0f);
+        contact.contactPoint = { 0.0f, 0.0f, 0.0f };
+        contact.contactNormal = { 0.0f, 1.0f, 0.0f };
+        contact.penetration = 0.0f;
+
+        cyclone::ContactResolver resolver{ 100 };
+        unsigned calls = 0;
+        float closing_speed = -1.0f;
+
+        resolver.resolveContacts(&contact, 1, 1.0f / 60.0f,
+            [&](const cyclone::Contact* _contacts, unsigned _count)
+            {
+                ++calls;
+                EXPECT_EQ(_count, 1u);
+                closing_speed = _contacts[0].getClosingSpeed();
+            });
+
+        EXPECT_EQ(calls, 1u);
+        EXPECT_FLOAT_EQ(closing_speed, 5.0f);
+        EXPECT_NEAR(body.getVelocity().y, 0.0f, 0.001f);
+    }
+
+    TEST(CycloneCollision, ObserverIsNotCalledWithoutContacts)
+    {
+        cyclone::ContactResolver resolver{ 100 };
+        unsigned calls = 0;
+
+        resolver.resolveContacts(nullptr, 0, 1.0f / 60.0f,
+            [&](const cyclone::Contact*, unsigned)
+            {
+                ++calls;
+            });
+
+        EXPECT_EQ(calls, 0u);
+    }
+
+    TEST(CycloneCollision, ResolverWorksWithoutObserver)
+    {
+        cyclone::RigidBody body{};
+        InitializeResolverBody(body);
+
+        cyclone::Contact contact{};
+        InitializeResolverContact(contact, body);
+
+        cyclone::ContactResolver resolver{ 100 };
+        resolver.resolveContacts(&contact, 1, 1.0f / 60.0f);
+
+        EXPECT_NEAR(body.getVelocity().y, 0.0f, 0.001f);
+    }
+
+    TEST(CycloneCollision, ObserverReceivesAllPreparedContacts)
+    {
+        cyclone::RigidBody first{};
+        cyclone::RigidBody second{};
+        InitializeResolverBody(first);
+        InitializeResolverBody(second, 2.0f, 8.0f);
+
+        cyclone::Contact contacts[2]{};
+        InitializeResolverContact(contacts[0], first);
+        InitializeResolverContact(contacts[1], second);
+
+        cyclone::ContactResolver resolver{ 100 };
+        unsigned calls = 0;
+
+        resolver.resolveContacts(contacts, 2, 1.0f / 60.0f,
+            [&](const cyclone::Contact* _contacts, unsigned _count)
+            {
+                ++calls;
+                ASSERT_EQ(_count, 2u);
+                EXPECT_FLOAT_EQ(_contacts[0].getClosingSpeed(), 5.0f);
+                EXPECT_FLOAT_EQ(_contacts[1].getClosingSpeed(), 8.0f);
+            });
+
+        EXPECT_EQ(calls, 1u);
+        EXPECT_NEAR(first.getVelocity().y, 0.0f, 0.001f);
+        EXPECT_NEAR(second.getVelocity().y, 0.0f, 0.001f);
     }
 }

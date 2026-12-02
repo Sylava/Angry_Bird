@@ -25,6 +25,7 @@
  */
 #ifndef CYCLONE_CONTACTS_H
 #define CYCLONE_CONTACTS_H
+#include <functional>
 
 #include "body.h"
 
@@ -400,6 +401,13 @@ namespace cyclone {
         void resolveContacts(Contact *contactArray,
             unsigned numContacts,
             real duration);
+
+        using ContactObserver = std::function<void(const Contact*, unsigned)>;
+
+        void resolveContacts(Contact* contactArray,
+            unsigned numContacts,
+            real duration,
+            const ContactObserver& observer);
 
     protected:
         /**
