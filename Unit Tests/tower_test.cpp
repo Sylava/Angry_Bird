@@ -6,6 +6,8 @@
 
 #include "cyclone/body.h"
 #include "cyclone/collide_fine.h"
+
+#include "contact_snapshot.h"
 #include "cube_block.h"
 #include "entity_id.h"
 #include "game_entity.h"
@@ -24,6 +26,8 @@ protected:
     siege_lab::PillarBlock* m_pillar = nullptr;
     siege_lab::CubeBlock* m_cube = nullptr;
 
+    siege_lab::LevelEntities m_level_entities{};
+
     static constexpr float kFixedDt = 1.0f / 60.0f;
 
     void SetUp() override
@@ -32,14 +36,14 @@ protected:
 
         siege_lab::LevelBuilder builder;
 
-        siege_lab::LevelEntities entities =
+        m_level_entities =
             builder.BuildPillarCube(m_scene, m_world);
 
         m_pillar = static_cast<siege_lab::PillarBlock*>(
-            m_scene.Get(entities.pillar_id));
+            m_scene.Get(m_level_entities.pillar_id));
 
         m_cube = static_cast<siege_lab::CubeBlock*>(
-            m_scene.Get(entities.cube_id));
+            m_scene.Get(m_level_entities.cube_id));
 
         ASSERT_NE(m_pillar, nullptr);
         ASSERT_NE(m_cube, nullptr);
@@ -118,22 +122,59 @@ protected:
 
         projectile->RegisterPhysics(m_world, id);
     }
+
+    bool IsSameEntity(siege_lab::EntityId _first,
+        siege_lab::EntityId _second) const
+    {
+        return _first.slot == _second.slot &&
+            _first.generation == _second.generation;
+    }
+
+    bool HasContact(siege_lab::EntityId _first,
+        siege_lab::EntityId _second) const
+    {
+        for (const auto& snapshot : m_world.GetContactSnapshots())
+        {
+            bool direct =
+                IsSameEntity(snapshot.first, _first) &&
+                IsSameEntity(snapshot.second, _second);
+
+            bool reversed =
+                IsSameEntity(snapshot.first, _second) &&
+                IsSameEntity(snapshot.second, _first);
+
+            if (direct || reversed)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 };
 
 TEST_F(Tower, RemainsStandingAtRest)
 {
-    bool contact_detected = false;
+    bool ground_contact = false;
+    bool box_contact = false;
 
     for (int i = 0; i < 780; ++i)
     {
         m_world.Step(kFixedDt);
 
-        contact_detected |= m_world.GetContactCount() > 0;
+        ground_contact |= HasContact(
+            m_level_entities.pillar_id,
+            siege_lab::kWorldGround);
+
+        box_contact |= HasContact(
+            m_level_entities.pillar_id,
+            m_level_entities.cube_id);
 
         CheckTowerPose();
     }
 
-    EXPECT_TRUE(contact_detected);
+    EXPECT_TRUE(ground_contact);
+    EXPECT_TRUE(box_contact);
 }
 
 TEST_F(Tower, BoxesCollideWithEachOther)
