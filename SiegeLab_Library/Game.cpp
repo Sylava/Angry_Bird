@@ -13,6 +13,7 @@
 #include "trajectory_obstacle.h"
 #include "trajectory_result.h"
 #include "trajectory_settings.h"
+#include "block.h"
 
 namespace siege_lab
 {
@@ -27,6 +28,9 @@ namespace siege_lab
         ground.offset = 0.0f;
 
         m_physics_world.RegisterPlane(ground);
+
+        m_level_entities = m_level_builder.BuildPillarCube(
+            m_scene_objects, m_physics_world);
     }
 
     void Game::Run()
@@ -82,8 +86,7 @@ namespace siege_lab
 
         DrawLauncher();
         DrawGrid(20, 1.0f);
-        DrawCube({ 0, 1, 0 }, 2, 2, 2, RED);
-        DrawCubeWires({ 0, 1, 0 }, 2, 2, 2, BLACK);
+       
 
         DrawEntities();
         DrawTrajectory();
@@ -113,18 +116,15 @@ namespace siege_lab
         DrawSphere(aim_end, 0.08f, RED);
     }
 
-    void Game::DrawTrajectory() const
+    void Game::DrawTrajectory()
     {
         const ShotSettings shot = m_launcher.GetShotSettings();
 
         TrajectorySettings settings =
             m_trajectory_settings_builder.Build(shot);
 
-        TrajectoryObstacle obstacle{};
-        obstacle.position = { 0.0f, 1.0f, 0.0f };
-        obstacle.half_size = { 1.0f, 1.0f, 1.0f };
-
-        settings.obstacles.push_back(obstacle);
+        AddTrajectoryObstacle(settings, m_level_entities.pillar_id);
+        AddTrajectoryObstacle(settings, m_level_entities.cube_id);
 
         const TrajectoryResult result =
             m_trajectory_predictor.Predict(settings);
@@ -177,5 +177,17 @@ namespace siege_lab
         }
 
         entity->RegisterPhysics(m_physics_world, _id);
+    }
+
+    void Game::AddTrajectoryObstacle(
+        TrajectorySettings& _settings, EntityId _id)
+    {
+        Block* block = static_cast<Block*>(m_scene_objects.Get(_id));
+
+        if (block != nullptr)
+        {
+            _settings.obstacles.push_back(
+                block->GetTrajectoryObstacle());
+        }
     }
 }
