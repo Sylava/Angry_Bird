@@ -182,9 +182,15 @@ TEST_F(Tower, BoxesCollideWithEachOther)
     m_cube->SetPosition({ 0.0f, 4.5f, 0.0f });
     m_cube->GetBody().setVelocity(0.0f, -2.0f, 0.0f);
 
+    bool box_contact = false;
+
     for (int i = 0; i < 120; ++i)
     {
         m_world.Step(kFixedDt);
+
+        box_contact |= HasContact(
+            m_level_entities.pillar_id,
+            m_level_entities.cube_id);
 
         cyclone::Vector3 pillar_position =
             m_pillar->GetBody().getPosition();
@@ -194,6 +200,8 @@ TEST_F(Tower, BoxesCollideWithEachOther)
 
         EXPECT_GE(cube_position.y - pillar_position.y, 1.8f);
     }
+
+    EXPECT_TRUE(box_contact);
 
     EXPECT_NEAR(
         m_cube->GetBody().getPosition().y, 3.5f, 0.10f);
