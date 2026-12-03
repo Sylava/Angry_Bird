@@ -233,16 +233,12 @@ TEST_F(Tower, OffCenterHitProducesRotation)
         m_world.Step(kFixedDt);
 
         projectile_contact |= HasContact(
-            m_projectile_id,
-            m_level_entities.pillar_id);
+            m_projectile_id, m_level_entities.pillar_id);
 
         max_tilt = std::max(
             max_tilt, GetTilt(m_pillar->GetBody()));
 
-        if (m_cube->GetBody().getPosition().y <= 1.0f)
-        {
-            cube_fell = true;
-        }
+        cube_fell |= HasCubeFallen();
     }
 
     EXPECT_TRUE(projectile_contact);

@@ -16,7 +16,7 @@
 #include "trajectory_predictor.h"
 #include "trajectory_settings_builder.h"
 #include "trajectory_settings.h"
-
+#include "free_camera.h"
 
 namespace siege_lab
 {
@@ -29,6 +29,8 @@ namespace siege_lab
     private:
         static constexpr int kInitialAmmo = 5;
         static constexpr std::size_t kSceneCapacity = 32;
+        FreeCamera m_free_camera{ { 0, 6, 12 }, -90, -20 };
+        bool m_free_camera_active = false;
 
 
         OrbitCamera m_camera;
@@ -57,6 +59,7 @@ namespace siege_lab
         void RegisterEntity(EntityId _id);
         void AddTrajectoryObstacle(
             TrajectorySettings& _settings, EntityId _id);
+        void SwitchCamera();
     };
 }
 

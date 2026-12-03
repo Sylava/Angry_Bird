@@ -12,6 +12,10 @@ namespace siege_lab
 
         input.camera_yaw = IsKeyDown(KEY_RIGHT) - IsKeyDown(KEY_LEFT);
         input.camera_pitch = IsKeyDown(KEY_UP) - IsKeyDown(KEY_DOWN);
+        input.camera_vertical =
+            IsKeyDown(KEY_PAGE_UP) - IsKeyDown(KEY_PAGE_DOWN);
+
+        input.switch_camera = IsKeyPressed(KEY_C);
 
         input.launcher_yaw = IsKeyDown(KEY_D) - IsKeyDown(KEY_A);
         input.launcher_pitch = IsKeyDown(KEY_W) - IsKeyDown(KEY_S);
