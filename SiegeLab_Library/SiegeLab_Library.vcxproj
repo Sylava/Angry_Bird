@@ -164,6 +164,7 @@
     <ClInclude Include="entity_id.h" />
     <ClInclude Include="fixed_timestep.h" />
     <ClInclude Include="framework.h" />
+    <ClInclude Include="free_camera.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="game_entity.h" />
     <ClInclude Include="heavy_projectile.h" />
@@ -196,6 +197,7 @@
     <ClCompile Include="collision_event_dispatcher.cpp" />
     <ClCompile Include="collision_event_generator.cpp" />
     <ClCompile Include="cube_block.cpp" />
+    <ClCompile Include="free_camera.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="heavy_projectile.cpp" />
     <ClCompile Include="input_controller.cpp" />

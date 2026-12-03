@@ -1,6 +1,7 @@
 #ifndef SIEGE_LAB_INPUT_SNAPSHOT_H_
 #define SIEGE_LAB_INPUT_SNAPSHOT_H_
 
+
 // Stores the user input captured during a frame.
 
 namespace siege_lab
@@ -25,6 +26,8 @@ namespace siege_lab
         bool select_heavy = false;
 
         bool fire_pressed = false;
+        float camera_vertical = 0.0f;
+        bool switch_camera = false;
     };
 }
 

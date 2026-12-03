@@ -52,6 +52,11 @@ namespace siege_lab
         float dt = GetFrameTime();
         InputSnapshot input = m_input_controller.Capture();
 
+
+        if (input.switch_camera)
+        {
+            SwitchCamera();
+        }
         m_camera_manager.Update(input, dt);
         m_launcher.Update(input, dt);
 
@@ -136,6 +141,11 @@ namespace siege_lab
     {
         DrawLauncherHud();
         DrawGameHud();
+        DrawText(
+            m_free_camera_active
+            ? "Camera: Free (C)"
+            : "Camera: Orbit (C)",
+            10, 190, 20, BLACK);
     }
 
     void Game::DrawLauncherHud() const
@@ -188,6 +198,19 @@ namespace siege_lab
         {
             _settings.obstacles.push_back(
                 block->GetTrajectoryObstacle());
+        }
+    }
+    void Game::SwitchCamera()
+    {
+        m_free_camera_active = !m_free_camera_active;
+
+        if (m_free_camera_active)
+        {
+            m_camera_manager.SetController(&m_free_camera);
+        }
+        else
+        {
+            m_camera_manager.SetController(&m_camera);
         }
     }
 }
