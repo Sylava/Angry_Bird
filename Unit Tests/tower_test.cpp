@@ -28,6 +28,8 @@ protected:
 
     siege_lab::LevelEntities m_level_entities{};
 
+    siege_lab::EntityId m_projectile_id{};
+
     static constexpr float kFixedDt = 1.0f / 60.0f;
 
     void SetUp() override
@@ -108,10 +110,10 @@ protected:
 
     void CreateTestProjectile()
     {
-        siege_lab::EntityId id =
+        m_projectile_id =
             m_scene.CreateEntity<siege_lab::StandardProjectile>();
 
-        auto* projectile = m_scene.Get(id);
+        auto* projectile = m_scene.Get(m_projectile_id);
         ASSERT_NE(projectile, nullptr);
 
         cyclone::RigidBody& body = projectile->GetBody();
@@ -120,7 +122,7 @@ protected:
         body.setVelocity(16.0f, 1.5f, 0.0f);
         body.calculateDerivedData();
 
-        projectile->RegisterPhysics(m_world, id);
+        projectile->RegisterPhysics(m_world, m_projectile_id);
     }
 
     bool IsSameEntity(siege_lab::EntityId _first,
@@ -214,10 +216,15 @@ TEST_F(Tower, OffCenterHitProducesRotation)
 
     float max_tilt = 0.0f;
     bool cube_fell = false;
+    bool projectile_contact = false;
 
     for (int i = 0; i < 600; ++i)
     {
         m_world.Step(kFixedDt);
+
+        projectile_contact |= HasContact(
+            m_projectile_id,
+            m_level_entities.pillar_id);
 
         max_tilt = std::max(
             max_tilt, GetTilt(m_pillar->GetBody()));
@@ -228,6 +235,7 @@ TEST_F(Tower, OffCenterHitProducesRotation)
         }
     }
 
+    EXPECT_TRUE(projectile_contact);
     EXPECT_GE(max_tilt, 15.0f);
     EXPECT_TRUE(cube_fell);
 }
