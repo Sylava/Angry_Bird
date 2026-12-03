@@ -164,6 +164,11 @@ protected:
 
         EXPECT_GE(cube_position.y - pillar_position.y, 1.8f);
     }
+
+    bool HasCubeFallen()
+    {
+        return m_cube->GetBody().getPosition().y <= 1.0f;
+    }
 };
 
 TEST_F(Tower, RemainsStandingAtRest)
