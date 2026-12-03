@@ -15,6 +15,7 @@
 #include "shot_controller.h"
 #include "trajectory_predictor.h"
 #include "trajectory_settings_builder.h"
+#include "trajectory_settings.h"
 
 
 namespace siege_lab
@@ -28,6 +29,7 @@ namespace siege_lab
     private:
         static constexpr int kInitialAmmo = 5;
         static constexpr std::size_t kSceneCapacity = 32;
+
 
         OrbitCamera m_camera;
         CameraManager m_camera_manager;
@@ -48,11 +50,13 @@ namespace siege_lab
         void Draw();
         void DrawEntities();
         void DrawLauncher() const;
-        void DrawTrajectory() const;
+        void DrawTrajectory();
         void DrawHud() const;
         void DrawLauncherHud() const;
         void DrawGameHud() const;
         void RegisterEntity(EntityId _id);
+        void AddTrajectoryObstacle(
+            TrajectorySettings& _settings, EntityId _id);
     };
 }
 
