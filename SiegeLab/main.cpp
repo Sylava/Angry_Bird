@@ -1,8 +1,9 @@
-#include <Game.h>
+#include "Game.h"
 
 int main()
 {
-	Game game;
+	siege_lab::Game game;
 	game.Run();
+
 	return 0;
 }
