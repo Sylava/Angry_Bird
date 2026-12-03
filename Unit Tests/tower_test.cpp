@@ -153,6 +153,17 @@ protected:
 
         return false;
     }
+
+    void CheckBoxSeparation()
+    {
+        cyclone::Vector3 pillar_position =
+            m_pillar->GetBody().getPosition();
+
+        cyclone::Vector3 cube_position =
+            m_cube->GetBody().getPosition();
+
+        EXPECT_GE(cube_position.y - pillar_position.y, 1.8f);
+    }
 };
 
 TEST_F(Tower, RemainsStandingAtRest)
@@ -194,13 +205,7 @@ TEST_F(Tower, BoxesCollideWithEachOther)
             m_level_entities.pillar_id,
             m_level_entities.cube_id);
 
-        cyclone::Vector3 pillar_position =
-            m_pillar->GetBody().getPosition();
-
-        cyclone::Vector3 cube_position =
-            m_cube->GetBody().getPosition();
-
-        EXPECT_GE(cube_position.y - pillar_position.y, 1.8f);
+        CheckBoxSeparation();
     }
 
     EXPECT_TRUE(box_contact);
